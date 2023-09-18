@@ -31,4 +31,4 @@ function pzstrloc_shortcode_callback( ){
     include_once PZSTRLOC_PATH . 'templates/stores.php';
     return ob_get_clean();
 }
-add_shortcode( 'pz-store-location', 'pzstrloc_shortcode_callback' );
+add_shortcode( 'pz-multiple-location', 'pzstrloc_shortcode_callback' );

@@ -1,8 +1,8 @@
 <?php
 /**
- * Plugin Name: WP Locations
+ * Plugin Name: WP Multiple Locations
  * Plugin URI: https://proj-z.com/
- * Description: Add a customizable store locator to your WordPress site effortlessly. Help visitors find your nearest locations with ease using interactive maps, search filters, and geolocation. Customize the design to match your site's style, manage locations easily, and offer step-by-step directions. Make it user-friendly, responsive, and SEO-friendly. Perfect for any business with multiple locations.
+ * Description: Add a customizable store locator to your WordPress site effortlessly. Help visitors find your nearest locations with ease using interactive maps, search filters, and geolocation. Customize the design to match your site's style, manage locations easily, and offer step-by-step directions. Make it user-friendly, responsive, and SEO-friendly. Perfect for any business with multiple locations. Shortcode [pz-multiple-location]
  * Version: 1.0.0
  * Author: <a href="https://proj-z.com/">Project Zealous</a>
  * Requires at least: 6.1
@@ -14,18 +14,18 @@
  */
 
  /*
-WP Locations is free software: you can redistribute it and/or modify
+WP Multiple Locations is free software: you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
 the Free Software Foundation, either version 2 of the License, or
 any later version.
  
-WP Locations is distributed in the hope that it will be useful,
+WP Multiple Locations is distributed in the hope that it will be useful,
 but WITHOUT ANY WARRANTY; without even the implied warranty of
 MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
 GNU General Public License for more details.
  
 You should have received a copy of the GNU General Public License
-along with WP Locations. If not, see <http://www.gnu.org/licenses/>.
+along with WP Multiple Locations. If not, see <http://www.gnu.org/licenses/>.
 */
 
 
