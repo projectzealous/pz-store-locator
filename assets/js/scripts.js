@@ -1,5 +1,4 @@
 jQuery( document ).ready( function( $ ){
-    console.log('READY...');
     $('.pzstrloc_timepicker').daterangepicker({
         timePicker : true,
         timePicker24Hour : false,

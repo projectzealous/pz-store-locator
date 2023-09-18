@@ -58,7 +58,6 @@
     myMarker = new L.marker( [ lat, lng ], { draggable: 'true',  icon: mapIcon } )
         .addTo(map)
         .on('dragend', function(event) {
-            console.log( "event : ", event );
             var position = event.target._latlng;
             addressLat.value = position.lat;
             addressLng.value = position.lng;
