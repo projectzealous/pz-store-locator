@@ -22,7 +22,7 @@ add_action( 'admin_enqueue_scripts', 'pzstrloc_admin_scripts_callback' );
 
 function pzstrloc_scripts_callback(){
     global $post;
-    if ( ! is_a( $post, 'WP_Post' ) || ! has_shortcode( $post->post_content, 'pz-store-location') ) {
+    if ( ! is_a( $post, 'WP_Post' ) || ! has_shortcode( $post->post_content, 'pz-multiple-location') ) {
 		return false;
 	}
     wp_enqueue_style( 'pzstrloc-leaflet-style', PZSTRLOC_URL.'assets/css/leaflet.css' );
