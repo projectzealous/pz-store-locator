@@ -2,3 +2,11 @@
     width: 100%;
     height: 320px;
 }
+.daterangepicker._time_only .calendar-table{
+    display: none !important;
+}
+[data-repeater-list] [data-repeater-item]:first-child [data-repeater-delete] {
+    color: transparent;
+    cursor: default !important;
+    pointer-events: none;
+}

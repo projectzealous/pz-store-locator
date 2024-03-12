@@ -1,14 +1,35 @@
 jQuery( document ).ready( function( $ ){
-    $('.pzstrloc_timepicker').daterangepicker({
-        timePicker : true,
-        timePicker24Hour : false,
-        timePickerIncrement : 1,
-        locale : {
-            format : 'hh:mm A'
+
+    const timepickerInit = () => {
+        $('.pzstrloc_timepicker').daterangepicker({
+            singleDatePicker: true,
+            timePicker : true,
+            timePicker24Hour : false,
+            timePickerIncrement : 1,
+            locale : {
+                format : 'hh:mm A'
+            }
+    
+        }).on('show.daterangepicker', function (ev, picker) {
+            picker.container.addClass('_time_only');                            
+        });
+    }
+
+    timepickerInit();
+    
+    $('.repeater').repeater({
+        show: function () {
+            $(this).slideDown();
+            $(this).find('input').prop('required', true);
+            timepickerInit()
+        },
+        hide: function (deleteElement) {
+            if(confirm(pzstrlocAJAXHanlder.delElementMessage)) {
+                $(this).slideUp(deleteElement);
+            }
+        },
+        ready: function (setIndexes) {
+
         }
-    }).on('show.daterangepicker', function(ev, picker) {
-        picker.container.find(".calendar-table").hide();
-    }).on('showCalendar.daterangepicker', function(ev, picker){
-       picker.container.find('.calendar-table').remove();
     });
 });

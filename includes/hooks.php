@@ -76,14 +76,27 @@ add_action( 'add_meta_boxes', 'pzstrloc_custom_meta_boxes', 10, 2 );
 
 // Save meatabox hooke
 function pzstrloc_save_custom_meta_boxes( $post_id, $post ){
+
     if( isset($_POST['pzstrloc_lat']) ){
         update_post_meta( $post_id, 'pzstrloc_lat', sanitize_text_field( $_POST['pzstrloc_lat'] ) );
     }
     if( isset($_POST['pzstrloc_lng']) ){
         update_post_meta( $post_id, 'pzstrloc_lng', sanitize_text_field( $_POST['pzstrloc_lng'] ) );
     }
-    if( isset($_POST['pzstrloc_address']) ){
-        update_post_meta( $post_id, 'pzstrloc_address', sanitize_text_field( $_POST['pzstrloc_address'] ) );
+    if( isset($_POST['pzstrloc_street']) ){
+        update_post_meta( $post_id, 'pzstrloc_street', sanitize_text_field( $_POST['pzstrloc_street'] ) );
+    }
+	if( isset($_POST['pzstrloc_city']) ){
+        update_post_meta( $post_id, 'pzstrloc_city', sanitize_text_field( $_POST['pzstrloc_city'] ) );
+    }
+	if( isset($_POST['pzstrloc_state']) ){
+        update_post_meta( $post_id, 'pzstrloc_state', sanitize_text_field( $_POST['pzstrloc_state'] ) );
+    }
+	if( isset($_POST['pzstrloc_zipcode']) ){
+        update_post_meta( $post_id, 'pzstrloc_zipcode', sanitize_text_field( $_POST['pzstrloc_zipcode'] ) );
+    }
+	if( isset($_POST['pzstrloc_country']) ){
+        update_post_meta( $post_id, 'pzstrloc_country', sanitize_text_field( $_POST['pzstrloc_country'] ) );
     }
     if( isset($_POST['pzstrloc_phone']) ){
         update_post_meta( $post_id, 'pzstrloc_phone', sanitize_text_field( $_POST['pzstrloc_phone'] ) );
@@ -94,5 +107,15 @@ function pzstrloc_save_custom_meta_boxes( $post_id, $post ){
     if( isset($_POST['pzstrloc_website']) ){
         update_post_meta( $post_id, 'pzstrloc_website', sanitize_text_field( $_POST['pzstrloc_website'] ) );
     }
+
+	// Saving time schedule
+	$store_time = array_keys( pzstrloc_store_timing() );
+	foreach ( $store_time as $time_slot ) {
+		$time_key = $time_slot.'_time';
+		if( !isset( $_POST[ $time_key ] ) ){
+			continue;
+		}
+		update_post_meta( $post_id, $time_key, (array)$_POST[ $time_key ] );
+	}
 }
 add_action('save_post_pz-stores', 'pzstrloc_save_custom_meta_boxes', 10, 2);

@@ -13,6 +13,7 @@
 <script src="<?php echo esc_url( PZSTRLOC_URL.'assets/js/leaflet.js' ); ?>"></script>
 <script src="<?php echo esc_url( PZSTRLOC_URL.'assets/js/geosearch.js' ); ?>"></script>
 <script>
+    const timeMap       = <?php echo json_encode( pzstrloc_store_timing() ); ?>;
     const storesData    = <?php echo json_encode( $stores ); ?>;
     const providerOSM   = new GeoSearch.OpenStreetMapProvider();  
     const mapIcon       = L.icon({
@@ -29,14 +30,26 @@
 
     // Add store markers
     for (var i = 0; i < storesData.length; i++) {
-        const template = `
+        const timeSet = storesData[i]['time'];
+
+        let template = `
             <div>
                 <span class="dashicons dashicons-store"></span> ${storesData[i]['title']}</br>
                 <span class="dashicons dashicons-location-alt"></span> ${storesData[i]['address']}</br>
                 <span class="dashicons dashicons-phone"></span> ${storesData[i]['phone']}</br>
-                <span class="dashicons dashicons-admin-site"></span> ${storesData[i]['website']}</br>
-                <span class="dashicons dashicons-clock"></span> ${storesData[i]['time']}
-            </div>
+                <span class="dashicons dashicons-admin-site"></span> ${storesData[i]['website']}</br>`;
+        for (const [key, value] of Object.entries(timeSet)) {
+            if( !value || !value.length ){
+                continue;
+            }
+            template += `<strong>${timeMap[key]}</strong></br>`;
+            
+            value.forEach( ( value, index, array ) => {
+                template += `<span class="dashicons dashicons-clock"></span> ${value['time_start']} - ${value['time_end']}</br>`;
+            });
+        }
+        
+        template += ` </div>
         `;
 
         new L.marker( [ parseFloat(storesData[i]['lat'] ), parseFloat( storesData[i]['lng'] )], { draggable: 'true',  icon: mapIcon } )
