@@ -77,6 +77,12 @@ add_action( 'add_meta_boxes', 'pzstrloc_custom_meta_boxes', 10, 2 );
 // Save meatabox hooke
 function pzstrloc_save_custom_meta_boxes( $post_id, $post ){
 
+	if( isset($_POST['pzstrloc_fname']) ){
+        update_post_meta( $post_id, 'pzstrloc_fname', sanitize_text_field( $_POST['pzstrloc_fname'] ) );
+    }
+	if( isset($_POST['pzstrloc_lname']) ){
+        update_post_meta( $post_id, 'pzstrloc_lname', sanitize_text_field( $_POST['pzstrloc_lname'] ) );
+    }
     if( isset($_POST['pzstrloc_lat']) ){
         update_post_meta( $post_id, 'pzstrloc_lat', sanitize_text_field( $_POST['pzstrloc_lat'] ) );
     }
@@ -100,6 +106,9 @@ function pzstrloc_save_custom_meta_boxes( $post_id, $post ){
     }
     if( isset($_POST['pzstrloc_phone']) ){
         update_post_meta( $post_id, 'pzstrloc_phone', sanitize_text_field( $_POST['pzstrloc_phone'] ) );
+    }
+	if( isset($_POST['pzstrloc_email']) ){
+        update_post_meta( $post_id, 'pzstrloc_email', sanitize_text_field( $_POST['pzstrloc_email'] ) );
     }
     if( isset($_POST['pzstrloc_time']) ){
         update_post_meta( $post_id, 'pzstrloc_time', sanitize_text_field( $_POST['pzstrloc_time'] ) );
