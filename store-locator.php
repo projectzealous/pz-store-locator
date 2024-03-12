@@ -1,6 +1,6 @@
 <?php
 /**
- * Plugin Name: PZ Multiple Locations
+ * Plugin Name: Store Locator
  * Plugin URI: https://proj-z.com/
  * Description: Add a customizable store locator to your WordPress site effortlessly. Help visitors find your nearest locations with ease using interactive maps, search filters, and geolocation. Customize the design to match your site's style, manage locations easily, and offer step-by-step directions. Make it user-friendly, responsive, and SEO-friendly. Perfect for any business with multiple locations. Shortcode [pz-multiple-location]
  * Version: 1.0.1
@@ -14,18 +14,18 @@
  */
 
  /*
-PZ Multiple Locations is free software: you can redistribute it and/or modify
+Store Locator is free software: you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
 the Free Software Foundation, either version 2 of the License, or
 any later version.
  
-PZ Multiple Locations is distributed in the hope that it will be useful,
+Store Locator is distributed in the hope that it will be useful,
 but WITHOUT ANY WARRANTY; without even the implied warranty of
 MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
 GNU General Public License for more details.
  
 You should have received a copy of the GNU General Public License
-along with PZ Multiple Locations. If not, see <http://www.gnu.org/licenses/>.
+along with Store Locator. If not, see <http://www.gnu.org/licenses/>.
 */
 
 
