@@ -15,7 +15,19 @@
     <p><?php echo esc_html('Note: Drag the marker for the exact Store location', 'pz_store_locator'); ?></p>
 </div>
 <div class="container">
-    <div class="row">   
+    <div class="row">  
+        <div class="col-md-6 mb-2">
+            <div class="form-group">
+                <label for="pzstrloc_fname"><?php echo esc_html('First Name', 'pz_store_locator'); ?></label>
+                <input type="text" class="form-control" name="pzstrloc_fname" id="pzstrloc_fname" value="<?php echo esc_attr( get_post_meta($post->ID, 'pzstrloc_fname',true ) ); ?>" />
+            </div>
+        </div>
+        <div class="col-md-6 mb-2">
+            <div class="form-group">
+                <label for="pzstrloc_lname"><?php echo esc_html('Last Name', 'pz_store_locator'); ?></label>
+                <input type="text" class="form-control" name="pzstrloc_lname" id="pzstrloc_lname" value="<?php echo esc_attr( get_post_meta($post->ID, 'pzstrloc_lname',true ) ); ?>" />
+            </div>
+        </div>  
         <div class="col-md-6 mb-2">
             <div class="form-group">
                 <label for="pzstrloc_phone"><?php echo esc_html('Phone No.', 'pz_store_locator'); ?></label>
