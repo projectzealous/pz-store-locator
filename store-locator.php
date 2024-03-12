@@ -3,7 +3,7 @@
  * Plugin Name: PZ Multiple Locations
  * Plugin URI: https://proj-z.com/
  * Description: Add a customizable store locator to your WordPress site effortlessly. Help visitors find your nearest locations with ease using interactive maps, search filters, and geolocation. Customize the design to match your site's style, manage locations easily, and offer step-by-step directions. Make it user-friendly, responsive, and SEO-friendly. Perfect for any business with multiple locations. Shortcode [pz-multiple-location]
- * Version: 1.0.0
+ * Version: 1.0.1
  * Author: <a href="https://proj-z.com/">Project Zealous</a>
  * Requires at least: 6.1
  * Tested up to: 6.2

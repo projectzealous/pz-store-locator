@@ -1,0 +1,4 @@
+# ignore files to repository
+# .github
+.vscode
+.DS_Store
