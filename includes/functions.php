@@ -8,13 +8,13 @@ function pzstrloc_get_stores(){
 }
 function pzstrloc_store_timing(){
     return [
-        'mon' => __('Monday', 'pz_store_locator'),
-        'tue' => __('Tuesday', 'pz_store_locator'),
-        'wed' => __('Wednesday', 'pz_store_locator'),
-        'thu' => __('Thursday', 'pz_store_locator'),
-        'fri' => __('Friday', 'pz_store_locator'),
-        'sat' => __('Saturday', 'pz_store_locator'),
-        'sun' => __('Sunday', 'pz_store_locator'),
+        'mon' => __('Monday', 'pz-store-locator'),
+        'tue' => __('Tuesday', 'pz-store-locator'),
+        'wed' => __('Wednesday', 'pz-store-locator'),
+        'thu' => __('Thursday', 'pz-store-locator'),
+        'fri' => __('Friday', 'pz-store-locator'),
+        'sat' => __('Saturday', 'pz-store-locator'),
+        'sun' => __('Sunday', 'pz-store-locator'),
     ];
 }
 function pzstrloc_get_stores_data(){

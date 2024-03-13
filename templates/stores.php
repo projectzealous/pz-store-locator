@@ -1,6 +1,6 @@
 <div id="pzstrloc-map-wrapper">
     <?php if( empty($stores) ): ?>
-        <p class="error"><?php echo esc_html('No store found!','pz_store_locator'); ?></p>
+        <p class="error"><?php echo esc_html('No store found!','pz-store-locator'); ?></p>
     <?php endif; ?>
     <div id="pzstrloc-map" style="width:100%;height:520px;"></div>
 </div>
