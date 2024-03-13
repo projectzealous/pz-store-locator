@@ -1,10 +1,10 @@
 <div class="time_schedule_wrapper mt-4">
-    <h3><?php echo esc_html('Scheduled Time', 'pz_store_locator'); ?></h3>
+    <h3><?php echo esc_html('Scheduled Time', 'pz-store-locator'); ?></h3>
     <table class="table table-bordered table-striped" style="width: 100%;">
         <thead class="thead-dark">
             <tr>
-                <th><?php echo esc_html('Day', 'pz_store_locator'); ?></th>
-                <th><?php echo esc_html('Time', 'pz_store_locator'); ?></th>
+                <th><?php echo esc_html('Day', 'pz-store-locator'); ?></th>
+                <th><?php echo esc_html('Time', 'pz-store-locator'); ?></th>
                 <th>&nbsp;</th>
             </tr>
         </thead>
@@ -25,7 +25,7 @@
                                             <div class="input-group-prepend">
                                             <div class="input-group-text"><span class="dashicons dashicons-clock"></span></div>
                                             </div>
-                                            <input type="text" class="form-control form-control-sm pzstrloc_timepicker" name="time_start" id="inlineTimeStartInput" placeholder="<?php echo esc_html('Time Start', 'pz_store_locator'); ?>" value="<?php echo $time['time_start']; ?>">
+                                            <input type="text" class="form-control form-control-sm pzstrloc_timepicker" name="time_start" id="inlineTimeStartInput" placeholder="<?php echo esc_html('Time Start', 'pz-store-locator'); ?>" value="<?php echo $time['time_start']; ?>">
                                         </div>
                                     </div>
                                     <div class="col">
@@ -33,7 +33,7 @@
                                             <div class="input-group-prepend">
                                                 <div class="input-group-text"><span class="dashicons dashicons-clock"></span></div>
                                             </div>
-                                            <input type="text" class="form-control form-control-sm pzstrloc_timepicker" name="time_end" id="inlineTimeEndInput" placeholder="<?php echo esc_html('Time End', 'pz_store_locator'); ?>" value="<?php echo $time['time_end']; ?>">
+                                            <input type="text" class="form-control form-control-sm pzstrloc_timepicker" name="time_end" id="inlineTimeEndInput" placeholder="<?php echo esc_html('Time End', 'pz-store-locator'); ?>" value="<?php echo $time['time_end']; ?>">
                                             <div class="input-group-append">
                                                 <div class="input-group-text text-danger"><span style="cursor:pointer" data-repeater-delete class="dashicons dashicons-minus"></span></div>
                                             </div>

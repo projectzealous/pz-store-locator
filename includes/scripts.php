@@ -22,7 +22,7 @@ function pzstrloc_admin_scripts_callback( $hook  ){
     wp_localize_script( 'pzstrloc-script', 'pzstrlocAJAXHanlder',
 		array( 
 			'ajaxurl' => admin_url( 'admin-ajax.php' ),
-			'delElementMessage' => esc_html__( 'Are you sure you want to delete this element?', 'pz_store_locator')
+			'delElementMessage' => esc_html__( 'Are you sure you want to delete this element?', 'pz-store-locator')
 		)
 	);
 

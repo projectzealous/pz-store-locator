@@ -4,37 +4,37 @@ defined( 'ABSPATH' ) || exit;
 function pzstrloc_store_post_type() {
 
 	$labels = array(
-		'name'                  => _x( 'Stores', 'Post Type General Name', 'pz_store_locator' ),
-		'singular_name'         => _x( 'Store', 'Post Type Singular Name', 'pz_store_locator' ),
-		'menu_name'             => __( 'Stores', 'pz_store_locator' ),
-		'name_admin_bar'        => __( 'Store', 'pz_store_locator' ),
-		'archives'              => __( 'Store Archives', 'pz_store_locator' ),
-		'attributes'            => __( 'Store Attributes', 'pz_store_locator' ),
-		'parent_item_colon'     => __( 'Parent Store:', 'pz_store_locator' ),
-		'all_items'             => __( 'All Stores', 'pz_store_locator' ),
-		'add_new_item'          => __( 'Add New Store', 'pz_store_locator' ),
-		'add_new'               => __( 'Add New', 'pz_store_locator' ),
-		'new_item'              => __( 'New Store', 'pz_store_locator' ),
-		'edit_item'             => __( 'Edit Store', 'pz_store_locator' ),
-		'update_item'           => __( 'Update Store', 'pz_store_locator' ),
-		'view_item'             => __( 'View Store', 'pz_store_locator' ),
-		'view_items'            => __( 'View Stores', 'pz_store_locator' ),
-		'search_items'          => __( 'Search Store', 'pz_store_locator' ),
-		'not_found'             => __( 'Not found', 'pz_store_locator' ),
-		'not_found_in_trash'    => __( 'Not found in Trash', 'pz_store_locator' ),
-		'featured_image'        => __( 'Featured Image', 'pz_store_locator' ),
-		'set_featured_image'    => __( 'Set featured image', 'pz_store_locator' ),
-		'remove_featured_image' => __( 'Remove featured image', 'pz_store_locator' ),
-		'use_featured_image'    => __( 'Use as featured image', 'pz_store_locator' ),
-		'insert_into_item'      => __( 'Insert into item', 'pz_store_locator' ),
-		'uploaded_to_this_item' => __( 'Uploaded to this item', 'pz_store_locator' ),
-		'items_list'            => __( 'Stores list', 'pz_store_locator' ),
-		'items_list_navigation' => __( 'Stores list navigation', 'pz_store_locator' ),
-		'filter_items_list'     => __( 'Filter items list', 'pz_store_locator' ),
+		'name'                  => _x( 'Stores', 'Post Type General Name', 'pz-store-locator' ),
+		'singular_name'         => _x( 'Store', 'Post Type Singular Name', 'pz-store-locator' ),
+		'menu_name'             => __( 'Stores', 'pz-store-locator' ),
+		'name_admin_bar'        => __( 'Store', 'pz-store-locator' ),
+		'archives'              => __( 'Store Archives', 'pz-store-locator' ),
+		'attributes'            => __( 'Store Attributes', 'pz-store-locator' ),
+		'parent_item_colon'     => __( 'Parent Store:', 'pz-store-locator' ),
+		'all_items'             => __( 'All Stores', 'pz-store-locator' ),
+		'add_new_item'          => __( 'Add New Store', 'pz-store-locator' ),
+		'add_new'               => __( 'Add New', 'pz-store-locator' ),
+		'new_item'              => __( 'New Store', 'pz-store-locator' ),
+		'edit_item'             => __( 'Edit Store', 'pz-store-locator' ),
+		'update_item'           => __( 'Update Store', 'pz-store-locator' ),
+		'view_item'             => __( 'View Store', 'pz-store-locator' ),
+		'view_items'            => __( 'View Stores', 'pz-store-locator' ),
+		'search_items'          => __( 'Search Store', 'pz-store-locator' ),
+		'not_found'             => __( 'Not found', 'pz-store-locator' ),
+		'not_found_in_trash'    => __( 'Not found in Trash', 'pz-store-locator' ),
+		'featured_image'        => __( 'Featured Image', 'pz-store-locator' ),
+		'set_featured_image'    => __( 'Set featured image', 'pz-store-locator' ),
+		'remove_featured_image' => __( 'Remove featured image', 'pz-store-locator' ),
+		'use_featured_image'    => __( 'Use as featured image', 'pz-store-locator' ),
+		'insert_into_item'      => __( 'Insert into item', 'pz-store-locator' ),
+		'uploaded_to_this_item' => __( 'Uploaded to this item', 'pz-store-locator' ),
+		'items_list'            => __( 'Stores list', 'pz-store-locator' ),
+		'items_list_navigation' => __( 'Stores list navigation', 'pz-store-locator' ),
+		'filter_items_list'     => __( 'Filter items list', 'pz-store-locator' ),
 	);
 	$args = array(
-		'label'                 => __( 'Store', 'pz_store_locator' ),
-		'description'           => __( 'List of Stores', 'pz_store_locator' ),
+		'label'                 => __( 'Store', 'pz-store-locator' ),
+		'description'           => __( 'List of Stores', 'pz-store-locator' ),
 		'labels'                => $labels,
 		'supports'              => array( 'title'),
 		'hierarchical'          => false,
@@ -65,7 +65,7 @@ function pzstrloc_render_meta_box(){
 function pzstrloc_custom_meta_boxes( $post_type, $post ) {
     add_meta_box( 
         'pzstrloc-meta-box',
-        __( 'Store Information', 'pz_store_locator' ),
+        __( 'Store Information', 'pz-store-locator' ),
         'pzstrloc_render_meta_box',
         'pz-stores',
         'normal',
@@ -76,6 +76,12 @@ add_action( 'add_meta_boxes', 'pzstrloc_custom_meta_boxes', 10, 2 );
 
 // Save meatabox hooke
 function pzstrloc_save_custom_meta_boxes( $post_id, $post ){
+
+	if ( ! isset( $_POST['pzstrloc_nonce_field'] ) 
+    || ! wp_verify_nonce( $_POST['pzstrloc_nonce_field'], 'pzstrloc_action' ) 
+	) {
+		return false;
+	}
 
 	if( isset($_POST['pzstrloc_fname']) ){
         update_post_meta( $post_id, 'pzstrloc_fname', sanitize_text_field( $_POST['pzstrloc_fname'] ) );
