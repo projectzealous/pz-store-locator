@@ -3,16 +3,16 @@ Contributors: Project Zealous
 Tags: business location, geocoding, Store Locator, Store, Google Maps
 Requires at least: 6.3
 Tested up to: 6.3.1
-Stable tag: 1.0.0
+Stable tag: 1.0.2
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-PZ Store Locator add a customizable store locator to your WordPress site effortlessly. Help visitors find your nearest locations with ease using interactive maps, search filters, and geolocation. Customize the design to match your site's style, manage locations easily, and offer step-by-step directions. Make it user-friendly, responsive, and SEO-friendly. Perfect for any business with multiple locations.
+PZ Store Locator help visitors find your nearest locations with ease using interactive maps.
 
 == Description ==
 
-The PZ Store Locator WordPress plugin is your go-to solution for effortlessly adding a fully customizable store locator to your website. Whether you're running a retail business, restaurant chain, or any other local establishment, this plugin will enhance your customers' experience by helping them find your nearest locations with ease.
+The PZ Store Locator WordPress plugin is your go-to solution for effortlessly adding a fully customizable store locator to your website.
 
 = Key features: =
 

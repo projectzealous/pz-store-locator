@@ -13,8 +13,8 @@
 <script src="<?php echo esc_url( PZSTRLOC_URL.'assets/js/leaflet.js' ); ?>"></script>
 <script src="<?php echo esc_url( PZSTRLOC_URL.'assets/js/geosearch.js' ); ?>"></script>
 <script>
-    const timeMap       = <?php echo json_encode( pzstrloc_store_timing() ); ?>;
-    const storesData    = <?php echo json_encode( $stores ); ?>;
+    const timeMap       = <?php echo wp_json_encode( pzstrloc_store_timing() ); ?>;
+    const storesData    = <?php echo wp_json_encode( $stores ); ?>;
     const providerOSM   = new GeoSearch.OpenStreetMapProvider();  
     const mapIcon       = L.icon({
         iconUrl: "<?php echo esc_url( PZSTRLOC_URL.'assets/images/icon.png' ); ?>"
