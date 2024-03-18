@@ -17,15 +17,21 @@ function pzstrloc_store_timing(){
         'sun' => __('Sunday', 'pz-store-locator'),
     ];
 }
-function pzstrloc_get_stores_data(){
+function pzstrloc_get_stores_data( $excl_no_geo = true ){
     $data               = [];
     $stores             = pzstrloc_get_stores();
     $store_time_slot    = pzstrloc_store_timing();
 
     if( !empty( $stores ) ){
-        $data = array_map( function( $store ) use($store_time_slot){
+        $data = array_filter( array_map( function( $store ) use($store_time_slot, $excl_no_geo ){
+            $lat            = get_post_meta( $store['ID'], 'pzstrloc_lat', true );
+            $lng            = get_post_meta( $store['ID'], 'pzstrloc_lng', true );
 
-            $time_schedule      = [];
+            if( $excl_no_geo && ( !$lat || !$lng ) ){
+                return [];
+            }
+
+            $time_schedule  = [];
             foreach ( $store_time_slot as $key => $value ) {
                 $time_schedule[$key] = get_post_meta( $store['ID'], $key.'_time', true );
             }
@@ -38,20 +44,20 @@ function pzstrloc_get_stores_data(){
                 get_post_meta( $store['ID'], 'pzstrloc_country', true )
             );
             
-            $store['lat']       = get_post_meta( $store['ID'], 'pzstrloc_lat', true );
-            $store['lng']       = get_post_meta( $store['ID'], 'pzstrloc_lng', true );
+            $store['lat']       = $lat;
+            $store['lng']       = $lng;
             $store['address']   = implode(", ", array_filter($address) );
             $store['phone']     = get_post_meta( $store['ID'], 'pzstrloc_phone', true );
             $store['time']      = $time_schedule;
             $store['website']   = get_post_meta( $store['ID'], 'pzstrloc_website', true );
             return $store;
-        }, $stores );
+        }, $stores ) );
     }
     return $data;
 }
 function pzstrloc_shortcode_callback( ){
 	ob_start();
-    $stores =  pzstrloc_get_stores_data();
+    $stores =  pzstrloc_get_stores_data( true );
     include_once PZSTRLOC_PATH . 'templates/stores.php';
     return ob_get_clean();
 }
