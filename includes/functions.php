@@ -2,8 +2,14 @@
 defined( 'ABSPATH' ) || exit;
 
 // Function helper
-function pzstrloc_get_stores(){
+function pzstrloc_map_store_limit( ){
+    return apply_filters( 'pzstrloc_map_store_limit', 1000 );
+}
+function pzstrloc_get_stores( $limit = null ){
     global $wpdb;
+    if( $limit ){
+        return $wpdb->get_results( $wpdb->prepare( "SELECT ID, post_title as title FROM {$wpdb->posts} WHERE post_type LIKE 'pz-stores' AND post_status LIKE 'publish' LIMIT %d", $limit ), ARRAY_A );
+    }
     return $wpdb->get_results( "SELECT ID, post_title as title FROM {$wpdb->posts} WHERE post_type LIKE 'pz-stores' AND post_status LIKE 'publish'", ARRAY_A );
 }
 function pzstrloc_store_timing(){
@@ -17,9 +23,10 @@ function pzstrloc_store_timing(){
         'sun' => __('Sunday', 'pz-store-locator'),
     ];
 }
-function pzstrloc_get_stores_data( $excl_no_geo = true ){
+function pzstrloc_get_stores_data( $limit = null, $excl_no_geo = true ){
+    $limit              = (int)$limit ? (int)$limit : pzstrloc_map_store_limit();
     $data               = [];
-    $stores             = pzstrloc_get_stores();
+    $stores             = pzstrloc_get_stores( $limit );
     $store_time_slot    = pzstrloc_store_timing();
 
     if( !empty( $stores ) ){
@@ -57,7 +64,7 @@ function pzstrloc_get_stores_data( $excl_no_geo = true ){
 }
 function pzstrloc_shortcode_callback( ){
 	ob_start();
-    $stores =  pzstrloc_get_stores_data( true );
+    $stores =  pzstrloc_get_stores_data( NULL, true );
     include_once PZSTRLOC_PATH . 'templates/stores.php';
     return ob_get_clean();
 }
