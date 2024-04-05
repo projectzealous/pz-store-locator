@@ -17,8 +17,8 @@ function pzstrloc_admin_scripts_callback( $hook  ){
     wp_enqueue_script( 'pzstrloc-moment-js', PZSTRLOC_URL.'assets/js/moment.min.js', array(), PZSTRLOC_VERSION, true );
     wp_enqueue_script( 'pzstrloc-bootstrap-js', PZSTRLOC_URL.'assets/js/bootstrap.min.js', array(), PZSTRLOC_VERSION, true );
     wp_enqueue_script( 'pzstrloc-repeater-js', PZSTRLOC_URL.'assets/js/jquery.repeater.min.js', array(), PZSTRLOC_VERSION, true );
-	wp_enqueue_script( 'pzstrloc-daterangepicker-js', PZSTRLOC_URL.'assets/js/daterangepicker.js', array(), PZSTRLOC_VERSION, true );
-	wp_enqueue_script( 'pzstrloc-script', PZSTRLOC_URL.'assets/js/scripts.js', array('pzstrloc-bootstrap-js', 'pzstrloc-daterangepicker-js', 'pzstrloc-repeater-js' ), '1.0.0', true );
+	  wp_enqueue_script( 'pzstrloc-daterangepicker-js', PZSTRLOC_URL.'assets/js/daterangepicker.js', array(), PZSTRLOC_VERSION, true );
+	  wp_enqueue_script( 'pzstrloc-script', PZSTRLOC_URL.'assets/js/scripts.js', array('pzstrloc-bootstrap-js', 'pzstrloc-daterangepicker-js', 'pzstrloc-repeater-js' ), '1.0.0', true );
     wp_localize_script( 'pzstrloc-script', 'pzstrlocAJAXHanlder',
 		array( 
 			'ajaxurl' => admin_url( 'admin-ajax.php' ), 'delElementMessage' => esc_html__( 'Are you sure you want to delete this element?', 'pz-store-locator')
