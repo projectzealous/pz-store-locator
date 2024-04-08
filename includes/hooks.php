@@ -122,7 +122,9 @@ function pzstrloc_save_custom_meta_boxes( $post_id, $post ){
     if( isset($_POST['pzstrloc_website']) ){
         update_post_meta( $post_id, 'pzstrloc_website', sanitize_text_field( $_POST['pzstrloc_website'] ) );
     }
-
+    if( isset($_POST['pzstrloc_maplink']) ){
+      update_post_meta( $post_id, 'pzstrloc_maplink', sanitize_text_field( $_POST['pzstrloc_maplink'] ) );
+    }
 	// Saving time schedule
 	$store_time = array_keys( pzstrloc_store_timing() );
 	foreach ( $store_time as $time_slot ) {

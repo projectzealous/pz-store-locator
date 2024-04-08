@@ -9,6 +9,7 @@
     $state      = get_post_meta($post->ID, 'pzstrloc_state',true );
     $zipcode    = get_post_meta($post->ID, 'pzstrloc_zipcode',true );
     $country    = get_post_meta($post->ID, 'pzstrloc_country',true );
+    $maplink    = get_post_meta($post->ID, 'pzstrloc_maplink',true );
     
 ?>
 <h3><?php echo __('Store Address','pz-store-locator'); ?></h3>
@@ -88,6 +89,12 @@
             <div class="form-group">
                 <label for="pzstrloc_country"><?php echo esc_html('Country', 'pz-store-locator'); ?></label>
                 <input type="text" class="form-control" name="pzstrloc_country" id="pzstrloc_country" value="<?php echo esc_attr( $country ); ?>" />
+            </div>
+        </div>
+        <div class="col-md-12 mb-2">
+            <div class="form-group">
+                <label for="pzstrloc_maplink"><?php echo esc_html('Map Link', 'pz-store-locator'); ?></label>
+                <input type="text" class="form-control" name="pzstrloc_maplink" id="pzstrloc_maplink" value="<?php echo esc_attr( $maplink ); ?>" />
             </div>
         </div>
     </div>

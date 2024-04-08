@@ -91,6 +91,7 @@ function pzstrloc_get_stores_data( $excl_no_geo = true, $state = null ){
             $store['phone']     = get_post_meta( $store['ID'], 'pzstrloc_phone', true );
             $store['time']      = $time_schedule;
             $store['website']   = get_post_meta( $store['ID'], 'pzstrloc_website', true );
+            $store['maplink']   = get_post_meta( $store['ID'], 'pzstrloc_maplink', true );
             return $store;
         }, $stores ) );
     }

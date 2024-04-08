@@ -28,61 +28,10 @@
       </div>
     </div>
     <div id="pzstrloc-map" style="width:100%;height:520px;">
-        <p class="loading-image"><?php echo esc_html('Loading...','pz-store-locator'); ?></p>
+      <p class="loading-image"><?php echo esc_html('Loading...','pz-store-locator'); ?></p>
     </div>
+    <?php include PZSTRLOC_PATH . 'templates/group-stores.php'; ?>
 </div>
-<style>
-  .pzstrloc-states a {
-    text-decoration: none !important;
-    font-weight: 600;
-    margin: 0 5px;
-  }
-  .pzstrloc-states {
-    width: 100%;
-    text-align: right;
-  }
-  .pzstrloc-wrapper {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 20px;
-  }
-  .pzstrloc-inputgroup {
-    display: flex;
-    width: 100%;
-  }
-  .pzstrloc-input-address {
-    width: 100%;
-    max-width: 250px !important;
-    outline: 0;
-    padding: 12px 15px !important;
-    font-size: 14px;
-  }
-  .pzstrloc-miles {
-    margin-left: 10px;
-    padding: 12px !important;
-    font-size: 14px !important;
-  }
-  .pzstrloc-btn {
-    background-color: #005191;
-    padding: 10px 15px;
-    border-radius: 0;
-    outline: 0;
-    border: 0;
-  }
-  .pzstrloc-btn svg {
-    width: 18px;
-    vertical-align: middle;
-    fill: #fff;
-  }
-  #pzstrloc-map .dashicons{
-    font-size: 1em;
-    vertical-align: -webkit-baseline-middle;
-  }
-  #pzstrloc-map .pzstrloc-phone-link{
-    text-decoration: none;
-  }
-</style>
 <script src="<?php echo esc_url( PZSTRLOC_URL.'assets/js/leaflet.js' ); ?>"></script>
 <script src="<?php echo esc_url( PZSTRLOC_URL.'assets/js/geosearch.js' ); ?>"></script>
 <script>

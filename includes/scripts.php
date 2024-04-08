@@ -11,7 +11,7 @@ function pzstrloc_admin_scripts_callback( $hook  ){
     wp_enqueue_style( 'pzstrloc-geosearch-style', PZSTRLOC_URL.'assets/css/geosearch.css' );
     wp_enqueue_style( 'pzstrloc-bootstrap-style', PZSTRLOC_URL.'assets/css/bootstrap.min.css' );
     wp_enqueue_style( 'pzstrloc-daterangepicker-style', PZSTRLOC_URL.'assets/css/daterangepicker.css' );
-    wp_enqueue_style( 'pzstrloc-styles', PZSTRLOC_URL.'assets/css/admin-styles.css' );
+    wp_enqueue_style( 'pzstrloc-admin-styles', PZSTRLOC_URL.'assets/css/admin-styles.css' );
 
     // Script
     wp_enqueue_script( 'pzstrloc-moment-js', PZSTRLOC_URL.'assets/js/moment.min.js', array(), PZSTRLOC_VERSION, true );
@@ -33,6 +33,8 @@ function pzstrloc_scripts_callback(){
     if ( ! is_a( $post, 'WP_Post' ) || ! has_shortcode( $post->post_content, 'pz-multiple-location') ) {
 		return false;
 	}
+    wp_enqueue_style( 'pzstrloc-styles', PZSTRLOC_URL.'assets/css/styles.css' );
+
     wp_enqueue_style( 'pzstrloc-leaflet-style', PZSTRLOC_URL.'assets/css/leaflet.css' );
     wp_enqueue_style( 'pzstrloc-geosearch-style', PZSTRLOC_URL.'assets/css/geosearch.css' );
     wp_enqueue_style('dashicons');
