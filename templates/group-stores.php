@@ -1,9 +1,4 @@
 <div class="pzstrloc-groupstores">
-  <?php
-    // echo '<pre>';
-    // print_r($stores);
-    // echo '</pre>';
-  ?>
   <?php foreach($stores as $store): ?>
   <div class="pzstrloc-storedetails">
     <h5 class="pzstrloc-title"><?php echo $store['title']; ?></h5>
@@ -17,9 +12,9 @@
     <?php if ( !empty($store['website']) ): ?>
       <p class="pzstrloc-website"><span class="dashicons dashicons-admin-site"></span> <?php echo $store['website']; ?></p>
     <?php endif; ?>
-    <?php if ( !empty($store['maplink']) ): ?>
-      <p class="pzstrloc-iframe"><?php echo $store['maplink']; ?></p>
-    <?php endif; ?>
+    <p class="pzstrloc-iframe">
+      <iframe src='https://www.google.com/maps/?&amp;q="<?php echo urlencode($store['address']); ?>"&amp;output=embed' width="100%" height="155" style="border:0;" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+    </p>
   </div>
   <?php endforeach; ?>
 </div>
