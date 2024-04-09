@@ -28,16 +28,13 @@ function pzstrloc_store_timing(){
     ];
 }
 function pzstrloc_states(){
-  $states = array(
-    'WA'  => 'western-australia',
-    'VIC' => 'victoria',
-    'TAS' => 'tasmania',
-    'NSW' => 'new-south-wales',
-    'QLD' => 'queensland',
-    'NT'  => 'northern-territory',
-    'ACT' => 'australian-capital-territory',
-    'SA'  => 'southern-australia',
-  );
+  $get_states = get_categories(array('taxonomy' => 'pz-store-category'));
+  $states = [];
+  
+  foreach($get_states as $state){
+    $states[$state->name] = $state->slug;
+  }
+
   return apply_filters('pzstrloc_states', $states);
 }
 function pzstrloc_miles(){
@@ -102,7 +99,8 @@ function pzstrloc_shortcode_callback( $atts ){
   ), $atts );
 
 	ob_start();
-    $stores =  pzstrloc_get_stores_data( true, $a['state'] );
+    $state = $a['state'];
+    $stores =  pzstrloc_get_stores_data( true, $state );
     include_once PZSTRLOC_PATH . 'templates/stores.php';
   return ob_get_clean();
 }

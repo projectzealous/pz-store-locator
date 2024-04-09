@@ -3,20 +3,7 @@
         <p class="error"><?php echo esc_html('No store found!','pz-store-locator'); ?></p>
     <?php endif; ?>
     <div class="pzstrloc-wrapper">
-      <div class="pzstrloc-inputgroup">
-        <input type="text" class="pzstrloc-input-address" placeholder="Enter an address or zipcode" aria-label="Enter an address or zipcode">
-        <button class="pzstrloc-btn"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--!Font Awesome Free 6.5.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2024 Fonticons, Inc.--><path d="M505 442.7L405.3 343c-4.5-4.5-10.6-7-17-7H372c27.6-35.3 44-79.7 44-128C416 93.1 322.9 0 208 0S0 93.1 0 208s93.1 208 208 208c48.3 0 92.7-16.4 128-44v16.3c0 6.4 2.5 12.5 7 17l99.7 99.7c9.4 9.4 24.6 9.4 33.9 0l28.3-28.3c9.4-9.4 9.4-24.6 .1-34zM208 336c-70.7 0-128-57.2-128-128 0-70.7 57.2-128 128-128 70.7 0 128 57.2 128 128 0 70.7-57.2 128-128 128z"/></svg></button>
-        <button class="pzstrloc-btn" id="pzstrloc-current"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--!Font Awesome Free 6.5.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2024 Fonticons, Inc.--><path d="M444.5 3.5L28.7 195.4c-48 22.4-32 92.8 19.2 92.8h175.9v175.9c0 51.2 70.4 67.2 92.8 19.2l191.9-415.8c16-38.4-25.6-80-64-64z"/></svg></button>
-        <select class="pzstrloc-miles">
-          <?php 
-            foreach( pzstrloc_miles() as $mile_key => $mile_val ):
-              ?>
-                <option value="<?php echo $mile_key;?>" <?php selected( '30', $mile_key ) ?>><?php echo $mile_val; ?></option>
-              <?php
-            endforeach;
-          ?>
-        </select>
-      </div>
+      <h1 class="pzstrloc-entry-title"><?php echo esc_html( 'Store Locator' ); ?><?php echo !empty($state) ? '<span> | '.$state.'</span>' : ''; ?></h1>
       <div class="pzstrloc-states">
         <?php 
           foreach( pzstrloc_states() as $state_key => $state_val ):
@@ -27,10 +14,28 @@
         ?>
       </div>
     </div>
+    <div class="pzstrloc-inputgroup">
+      <div class="pzstrloc-search-wrapper">
+        <input type="text" class="pzstrloc-input-address" placeholder="Enter an address or zipcode" aria-label="Enter an address or zipcode">
+        <button class="pzstrloc-btn"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--!Font Awesome Free 6.5.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2024 Fonticons, Inc.--><path d="M505 442.7L405.3 343c-4.5-4.5-10.6-7-17-7H372c27.6-35.3 44-79.7 44-128C416 93.1 322.9 0 208 0S0 93.1 0 208s93.1 208 208 208c48.3 0 92.7-16.4 128-44v16.3c0 6.4 2.5 12.5 7 17l99.7 99.7c9.4 9.4 24.6 9.4 33.9 0l28.3-28.3c9.4-9.4 9.4-24.6 .1-34zM208 336c-70.7 0-128-57.2-128-128 0-70.7 57.2-128 128-128 70.7 0 128 57.2 128 128 0 70.7-57.2 128-128 128z"/></svg></button>
+        <button class="pzstrloc-btn" id="pzstrloc-current"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--!Font Awesome Free 6.5.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2024 Fonticons, Inc.--><path d="M444.5 3.5L28.7 195.4c-48 22.4-32 92.8 19.2 92.8h175.9v175.9c0 51.2 70.4 67.2 92.8 19.2l191.9-415.8c16-38.4-25.6-80-64-64z"/></svg></button>
+      </div>
+      <select class="pzstrloc-miles">
+        <?php 
+          foreach( pzstrloc_miles() as $mile_key => $mile_val ):
+            ?>
+              <option value="<?php echo $mile_key;?>" <?php selected( '30', $mile_key ) ?>><?php echo $mile_val; ?></option>
+            <?php
+          endforeach;
+        ?>
+      </select>
+    </div>
     <div id="pzstrloc-map" style="width:100%;height:520px;">
       <p class="loading-image"><?php echo esc_html('Loading...','pz-store-locator'); ?></p>
     </div>
-    <?php include PZSTRLOC_PATH . 'templates/group-stores.php'; ?>
+    <?php if(!empty($state)): ?>
+      <?php include PZSTRLOC_PATH . 'templates/group-stores.php'; ?>
+    <?php endif; ?>
 </div>
 <script src="<?php echo esc_url( PZSTRLOC_URL.'assets/js/leaflet.js' ); ?>"></script>
 <script src="<?php echo esc_url( PZSTRLOC_URL.'assets/js/geosearch.js' ); ?>"></script>

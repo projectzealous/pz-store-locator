@@ -1,11 +1,19 @@
 .pzstrloc-states a {
   text-decoration: none !important;
   font-weight: 600;
-  margin: 0 5px;
+  margin-left: 20px;
 }
 .pzstrloc-states {
   width: 100%;
   text-align: right;
+}
+.pzstrloc-entry-title {
+  width: 100%;
+  margin-bottom: 0 !important;
+  color: #005191 !important;
+}
+.pzstrloc-entry-title span {
+  color: #C0C3C5;
 }
 .pzstrloc-wrapper {
   display: flex;
@@ -16,10 +24,10 @@
 .pzstrloc-inputgroup {
   display: flex;
   width: 100%;
+  margin-bottom: 20px;
 }
 .pzstrloc-input-address {
   width: 100%;
-  max-width: 250px !important;
   outline: 0;
   padding: 12px 15px !important;
   font-size: 14px;
@@ -80,6 +88,17 @@
 .pzstrloc-time .dashicons {
   color: #4b4f58;
 }
+.pzstrloc-search-wrapper {
+  width: 100%;
+  display: flex;
+  max-width: 350px !important;
+}
+.pzstrloc-main-wrapper {
+  width: 100%;
+  margin: 4em 0;
+  background: #fff;
+  padding: 5.34em 6.67em;
+}
 @media only screen and (max-width: 1024px) {
   .pzstrloc-storedetails {
     max-width: calc(50% - 50px);
@@ -90,8 +109,21 @@
     max-width: 100%;
   }
   .pzstrloc-wrapper {
-    flex-direction: column-reverse;
+    flex-direction: column;
     gap: 20px;
     justify-content: center !important;
+  }
+  .pzstrloc-states {
+    text-align: center;
+  }
+  .pzstrloc-inputgroup {
+    flex-direction: column;
+    gap: 20px;
+  }
+  .pzstrloc-miles {
+    margin-left: 0;
+  }
+  .pzstrloc-search-wrapper {
+    max-width: 100% !important;
   }
 }

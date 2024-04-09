@@ -29,15 +29,13 @@ function pzstrloc_admin_scripts_callback( $hook  ){
 add_action( 'admin_enqueue_scripts', 'pzstrloc_admin_scripts_callback' );
 
 function pzstrloc_scripts_callback(){
-    global $post;
-    if ( ! is_a( $post, 'WP_Post' ) || ! has_shortcode( $post->post_content, 'pz-multiple-location') ) {
-		return false;
-	}
-    wp_enqueue_style( 'pzstrloc-styles', PZSTRLOC_URL.'assets/css/styles.css' );
+  if ( ! in_array('pzstrloc-page', get_body_class()) ) {
+    return false;
+  }
 
-    wp_enqueue_style( 'pzstrloc-leaflet-style', PZSTRLOC_URL.'assets/css/leaflet.css' );
-    wp_enqueue_style( 'pzstrloc-geosearch-style', PZSTRLOC_URL.'assets/css/geosearch.css' );
-    wp_enqueue_style('dashicons');
-
+  wp_enqueue_style( 'pzstrloc-styles', PZSTRLOC_URL.'assets/css/styles.css' );
+  wp_enqueue_style( 'pzstrloc-leaflet-style', PZSTRLOC_URL.'assets/css/leaflet.css' );
+  wp_enqueue_style( 'pzstrloc-geosearch-style', PZSTRLOC_URL.'assets/css/geosearch.css' );
+  wp_enqueue_style('dashicons');
 }
 add_action( 'wp_enqueue_scripts', 'pzstrloc_scripts_callback' );
