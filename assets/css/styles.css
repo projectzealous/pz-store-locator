@@ -39,7 +39,7 @@
 }
 .pzstrloc-btn {
   background-color: #005191;
-  padding: 10px 15px;
+  padding: 10px 15px !important;
   border-radius: 0;
   outline: 0;
   border: 0;

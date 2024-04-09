@@ -79,7 +79,6 @@ function pzstrloc_store_state() {
     'show_ui'           => true,
     'show_admin_column' => true,
     'query_var'         => true,
-    'rewrite'           => array( 'slug' => '/' ),
   );
 
   register_taxonomy( 'pz-store-category', array( 'pz-stores' ), $args );
@@ -173,7 +172,7 @@ function pzstrloc_archive($template) {
   }
   return $template;
 }
-add_filter( 'template_include', 'pzstrloc_archive' );
+add_filter( 'archive_template', 'pzstrloc_archive' );
 
 add_filter( 'body_class', 'pzstrloc_pages' );
 function pzstrloc_pages( $classes ) {
