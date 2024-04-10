@@ -27,16 +27,6 @@ function pzstrloc_store_timing(){
         'sun' => __('Sunday', 'pz-store-locator'),
     ];
 }
-function pzstrloc_states(){
-  $get_states = get_categories(array('taxonomy' => 'pz-store-category'));
-  $states = [];
-  
-  foreach($get_states as $state){
-    $states[$state->name] = $state->slug;
-  }
-
-  return apply_filters('pzstrloc_states', $states);
-}
 function pzstrloc_miles(){
   $miles = array(
     '5'   => '5 mi',
@@ -105,3 +95,8 @@ function pzstrloc_shortcode_callback( $atts ){
   return ob_get_clean();
 }
 add_shortcode( 'pz-multiple-location', 'pzstrloc_shortcode_callback' );
+
+function pzstrloc_get_settings() {
+  $settings = !empty(get_option('pzstrloc_settings', null )) ? get_option('pzstrloc_settings', null ) : null;
+  return apply_filters( 'pzstrloc_get_settings_option', $settings );
+}
