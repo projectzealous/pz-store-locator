@@ -33,5 +33,4 @@ jQuery( document ).ready( function( $ ){
         }
     });
 
-    console.table($('.repeater').repeaterVal());
 });
