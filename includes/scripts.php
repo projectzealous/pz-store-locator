@@ -29,7 +29,8 @@ function pzstrloc_admin_scripts_callback( $hook  ){
 add_action( 'admin_enqueue_scripts', 'pzstrloc_admin_scripts_callback' );
 
 function pzstrloc_scripts_callback(){
-  if ( ! in_array('pzstrloc-page', get_body_class()) ) {
+  global $post;
+  if ( ! is_a( $post, 'WP_Post' ) || ! has_shortcode( $post->post_content, 'pz-multiple-location') ) {
     return false;
   }
 

@@ -6,11 +6,13 @@
       <h1 class="pzstrloc-entry-title"><?php echo esc_html( 'Store Locator' ); ?><?php echo !empty($state) ? '<span> | '.$state.'</span>' : ''; ?></h1>
       <div class="pzstrloc-states">
         <?php 
-          foreach( pzstrloc_states() as $state_key => $state_val ):
-            ?>
-              <a href="/<?php echo $state_val;?>"><?php echo $state_key; ?></a>
-            <?php
-          endforeach;
+          if(!empty(pzstrloc_get_settings())):
+            foreach( pzstrloc_get_settings() as $key => $val ):
+              ?>
+                <a href="<?php echo $val['url'];?>"><?php echo $val['name']; ?></a>
+              <?php
+            endforeach;
+          endif;
         ?>
       </div>
     </div>
