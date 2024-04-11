@@ -2,14 +2,18 @@
 defined( 'ABSPATH' ) || exit;
 
 // Function helper
-function pzstrloc_map_store_limit( ){
-    return apply_filters( 'pzstrloc_map_store_limit', 1000 );
-}
-function pzstrloc_get_stores( $limit = null ){
+function pzstrloc_get_stores($state = null){
     global $wpdb;
-    if( $limit ){
-        return $wpdb->get_results( $wpdb->prepare( "SELECT ID, post_title as title FROM {$wpdb->posts} WHERE post_type LIKE 'pz-stores' AND post_status LIKE 'publish' LIMIT %d", $limit ), ARRAY_A );
+    
+    if( !empty($state) ){
+      return 
+      $wpdb->get_results(
+        "SELECT p.ID, p.post_title AS title FROM {$wpdb->posts} p INNER JOIN {$wpdb->postmeta} AS pm 
+        ON pm.post_id  = p.ID WHERE pm.meta_value = '{$state}' 
+        AND p.post_type LIKE 'pz-stores' AND p.post_status LIKE 'publish'", ARRAY_A
+      );
     }
+
     return $wpdb->get_results( "SELECT ID, post_title as title FROM {$wpdb->posts} WHERE post_type LIKE 'pz-stores' AND post_status LIKE 'publish'", ARRAY_A );
 }
 function pzstrloc_store_timing(){
@@ -23,10 +27,27 @@ function pzstrloc_store_timing(){
         'sun' => __('Sunday', 'pz-store-locator'),
     ];
 }
-function pzstrloc_get_stores_data( $limit = null, $excl_no_geo = true ){
-    $limit              = (int)$limit ? (int)$limit : pzstrloc_map_store_limit();
+function pzstrloc_miles(){
+  $miles = array(
+    '5'   => '5 mi',
+    '10'  => '10 mi',
+    '20'  => '20 mi',
+    '30'  => '30 mi',
+    '40'  => '40 mi',
+    '50'  => '50 mi',
+    '75'  => '75 mi',
+    '100' => '100 mi',
+    '125' => '125 mi',
+    '150' => '150 mi',
+    '200' => '200 mi',
+    '250' => '250 mi',
+    '300' => '300 mi',
+  );
+  return apply_filters('pzstrloc_miles', $miles);
+}
+function pzstrloc_get_stores_data( $excl_no_geo = true, $state = null ){
     $data               = [];
-    $stores             = pzstrloc_get_stores( $limit );
+    $stores             = pzstrloc_get_stores($state);
     $store_time_slot    = pzstrloc_store_timing();
 
     if( !empty( $stores ) ){
@@ -62,10 +83,20 @@ function pzstrloc_get_stores_data( $limit = null, $excl_no_geo = true ){
     }
     return $data;
 }
-function pzstrloc_shortcode_callback( ){
+function pzstrloc_shortcode_callback( $atts ){
+  $a = shortcode_atts( array(
+    'state' => null
+  ), $atts );
+
 	ob_start();
-    $stores =  pzstrloc_get_stores_data( NULL, true );
+    $state = $a['state'];
+    $stores =  pzstrloc_get_stores_data( true, $state );
     include_once PZSTRLOC_PATH . 'templates/stores.php';
-    return ob_get_clean();
+  return ob_get_clean();
 }
 add_shortcode( 'pz-multiple-location', 'pzstrloc_shortcode_callback' );
+
+function pzstrloc_get_settings() {
+  $settings = !empty(get_option('pzstrloc_settings', null )) ? get_option('pzstrloc_settings', null ) : null;
+  return apply_filters( 'pzstrloc_get_settings_option', $settings );
+}
