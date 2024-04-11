@@ -18,11 +18,14 @@
     </div>
     <div class="pzstrloc-inputgroup">
       <div class="pzstrloc-search-wrapper">
-        <input type="text" class="pzstrloc-input-address" placeholder="Enter an address or zipcode" aria-label="Enter an address or zipcode">
+        <div class="search-input-wrapper">
+          <input type="text" class="pzstrloc-input-address" id="pzstrloc-input-address" placeholder="Enter an address or zipcode" aria-label="Enter an address or zipcode">
+          <div id="search-result-wrapper" class="search-result-wrapper"></div>
+        </div>
         <button class="pzstrloc-btn"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--!Font Awesome Free 6.5.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2024 Fonticons, Inc.--><path d="M505 442.7L405.3 343c-4.5-4.5-10.6-7-17-7H372c27.6-35.3 44-79.7 44-128C416 93.1 322.9 0 208 0S0 93.1 0 208s93.1 208 208 208c48.3 0 92.7-16.4 128-44v16.3c0 6.4 2.5 12.5 7 17l99.7 99.7c9.4 9.4 24.6 9.4 33.9 0l28.3-28.3c9.4-9.4 9.4-24.6 .1-34zM208 336c-70.7 0-128-57.2-128-128 0-70.7 57.2-128 128-128 70.7 0 128 57.2 128 128 0 70.7-57.2 128-128 128z"/></svg></button>
         <button class="pzstrloc-btn" id="pzstrloc-current"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--!Font Awesome Free 6.5.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2024 Fonticons, Inc.--><path d="M444.5 3.5L28.7 195.4c-48 22.4-32 92.8 19.2 92.8h175.9v175.9c0 51.2 70.4 67.2 92.8 19.2l191.9-415.8c16-38.4-25.6-80-64-64z"/></svg></button>
       </div>
-      <select class="pzstrloc-miles">
+      <select id="pzstrloc-miles" class="pzstrloc-miles">
         <?php 
           foreach( pzstrloc_miles() as $mile_key => $mile_val ):
             ?>
@@ -46,9 +49,13 @@
     const storesData    = <?php echo wp_json_encode( $stores ); ?>;
     const providerOSM   = new GeoSearch.OpenStreetMapProvider();  
     const mapIcon       = L.icon({
-        iconUrl: "<?php echo esc_url( PZSTRLOC_URL.'assets/images/icon.png' ); ?>"
+      iconUrl: "<?php echo esc_url( PZSTRLOC_URL.'assets/images/icon.png' ); ?>"
+    });
+    const defaultIcon   = L.icon({
+      iconUrl: "<?php echo esc_url( PZSTRLOC_URL.'assets/images/marker.png' ); ?>"
     });
     var map = null;
+    var current_location = null;
 
     const initMap       = ( geolocation = null ) => {
 
@@ -116,7 +123,13 @@
 
     function success(pos) {
       const crd = pos.coords;
+      current_location = {
+        'lat': crd.latitude,
+        'lon': crd.longitude
+      };
       map.panTo(new L.LatLng(crd.latitude, crd.longitude));
+      L.marker( [ parseFloat(crd.latitude), parseFloat(crd.longitude) ], { icon: defaultIcon } )
+      .addTo(map);
     }
 
     function error(err) {
@@ -129,6 +142,62 @@
     // Get Current Location
     document.getElementById("pzstrloc-current").addEventListener("click", function() {
       navigator.geolocation.getCurrentPosition(success, error, options);
+    });
+
+    // Search Location
+    var typingTimer;
+    var search = document.getElementById('pzstrloc-input-address');
+    var search_results = document.getElementById('search-result-wrapper');
+
+    search.addEventListener('keyup', () => {
+      clearTimeout(typingTimer);
+      if (search.value) {
+        typingTimer = setTimeout(doneTyping, 1500);
+      }
+    });
+
+    async function doneTyping () {
+      const results = await providerOSM.search({ query: search.value });
+      search_results.innerHTML = '';
+
+      if(results.length > 0) {
+        results.forEach(function(item, index) {
+          search_results.innerHTML += `<div class="search-option search-${item['raw']['place_id']}">${item['label']}</div>`;
+          var option = document.querySelector(`.search-${item['raw']['place_id']}`);
+          option.setAttribute("data-lat", item['y']);
+          option.setAttribute("data-lon", item['x']);
+        });
+      } else {
+        search_results.innerHTML = 'No Address Found.';
+      }
+    }
+
+    // Set Selected Search Address
+    search_results.addEventListener("click", (event) => {
+      var selected_option = event.target;
+      current_location = {
+        'lat': parseFloat(selected_option.getAttribute("data-lat")),
+        'lon': parseFloat(selected_option.getAttribute("data-lon"))
+      };
+      map.panTo(new L.LatLng(selected_option.getAttribute("data-lat"), selected_option.getAttribute("data-lon")));
+      L.marker( [ parseFloat(selected_option.getAttribute("data-lat")), parseFloat(selected_option.getAttribute("data-lon")) ], { icon: defaultIcon } )
+      .bindPopup(`${selected_option.innerText}`)
+      .addTo(map);
+      search_results.innerHTML = '';
+    });
+
+    // Set Miles Selection
+    var miles_selection = document.getElementById('pzstrloc-miles');
+
+    miles_selection.addEventListener("change", function() {
+      if(!current_location){
+        alert('Please set your location / searched address.');
+        return;
+      }
+      console.log(current_location);
+      console.log(miles_selection.value);
+      console.log(miles_selection.options[miles_selection.selectedIndex].text)
+      
     });
 
 </script>

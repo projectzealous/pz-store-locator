@@ -91,13 +91,31 @@
 .pzstrloc-search-wrapper {
   width: 100%;
   display: flex;
-  max-width: 350px !important;
+  max-width: 600px !important;
 }
 .pzstrloc-main-wrapper {
   width: 100%;
   margin: 4em 0;
   background: #fff;
   padding: 5.34em 6.67em;
+}
+.search-input-wrapper {
+  position: relative;
+  width: 100%;
+}
+#search-result-wrapper {
+  position: absolute;
+  z-index: 9999;
+  background: #fff;
+  width: 100%;
+}
+#search-result-wrapper .search-option {
+  padding: 10px;
+}
+#search-result-wrapper .search-option:hover {
+  background-color: #005191;
+  color: #fff;
+  cursor: pointer;
 }
 @media only screen and (max-width: 1024px) {
   .pzstrloc-storedetails {
