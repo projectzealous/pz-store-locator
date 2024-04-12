@@ -34,9 +34,9 @@ function pzstrloc_scripts_callback(){
     return false;
   }
 
-  wp_enqueue_style( 'pzstrloc-styles', PZSTRLOC_URL.'assets/css/styles.css' );
-  wp_enqueue_style( 'pzstrloc-leaflet-style', PZSTRLOC_URL.'assets/css/leaflet.css' );
-  wp_enqueue_style( 'pzstrloc-geosearch-style', PZSTRLOC_URL.'assets/css/geosearch.css' );
+  wp_enqueue_style( 'pzstrloc-styles', PZSTRLOC_URL.'assets/css/styles.css', array(), PZSTRLOC_VERSION );
+  wp_enqueue_style( 'pzstrloc-leaflet-style', PZSTRLOC_URL.'assets/css/leaflet.css', array(), PZSTRLOC_VERSION );
+  wp_enqueue_style( 'pzstrloc-geosearch-style', PZSTRLOC_URL.'assets/css/geosearch.css', array(), PZSTRLOC_VERSION );
   wp_enqueue_style('dashicons');
 }
 add_action( 'wp_enqueue_scripts', 'pzstrloc_scripts_callback' );
