@@ -38,7 +38,7 @@ if ( !function_exists( 'add_action' ) ) {
 define( 'PZSTRLOC_FILE', __FILE__ );
 define( 'PZSTRLOC_URL', plugin_dir_url( PZSTRLOC_FILE ) );
 define( 'PZSTRLOC_PATH', plugin_dir_path( PZSTRLOC_FILE ) );
-define( 'PZSTRLOC_VERSION', '1.0.0' );
+define( 'PZSTRLOC_VERSION', '1.0.2' );
 define( 'PZSTRLOC_HOME_URL', home_url() );
 define( 'PZSTRLOC_BASENAME', plugin_basename( PZSTRLOC_FILE ) );
 

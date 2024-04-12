@@ -1,50 +1,52 @@
 <div id="pzstrloc-map-wrapper">
-    <?php if( empty($stores) ): ?>
-        <p class="error"><?php echo esc_html('No store found!','pz-store-locator'); ?></p>
-    <?php endif; ?>
-    <div class="pzstrloc-wrapper">
-      <h1 class="pzstrloc-entry-title"><?php echo esc_html( 'Store Locator' ); ?><?php echo !empty($state) ? '<span> | '.$state.'</span>' : ''; ?></h1>
-      <div class="pzstrloc-states">
-        <?php 
-          if(!empty(pzstrloc_get_settings())):
-            foreach( pzstrloc_get_settings() as $key => $val ):
-              ?>
-                <a href="<?php echo $val['url'];?>"><?php echo $val['name']; ?></a>
-              <?php
-            endforeach;
-          endif;
-        ?>
-      </div>
-    </div>
-    <div class="pzstrloc-inputgroup">
-      <div class="pzstrloc-search-wrapper">
-        <div class="search-input-wrapper">
-          <input type="text" class="pzstrloc-input-address" id="pzstrloc-input-address" placeholder="Enter an address or zipcode" aria-label="Enter an address or zipcode">
-          <div id="search-result-wrapper" class="search-result-wrapper"></div>
-        </div>
-        <button class="pzstrloc-btn"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--!Font Awesome Free 6.5.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2024 Fonticons, Inc.--><path d="M505 442.7L405.3 343c-4.5-4.5-10.6-7-17-7H372c27.6-35.3 44-79.7 44-128C416 93.1 322.9 0 208 0S0 93.1 0 208s93.1 208 208 208c48.3 0 92.7-16.4 128-44v16.3c0 6.4 2.5 12.5 7 17l99.7 99.7c9.4 9.4 24.6 9.4 33.9 0l28.3-28.3c9.4-9.4 9.4-24.6 .1-34zM208 336c-70.7 0-128-57.2-128-128 0-70.7 57.2-128 128-128 70.7 0 128 57.2 128 128 0 70.7-57.2 128-128 128z"/></svg></button>
-        <button class="pzstrloc-btn" id="pzstrloc-current"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--!Font Awesome Free 6.5.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2024 Fonticons, Inc.--><path d="M444.5 3.5L28.7 195.4c-48 22.4-32 92.8 19.2 92.8h175.9v175.9c0 51.2 70.4 67.2 92.8 19.2l191.9-415.8c16-38.4-25.6-80-64-64z"/></svg></button>
-      </div>
-      <select id="pzstrloc-miles" class="pzstrloc-miles">
-        <?php 
-          foreach( pzstrloc_miles() as $mile_key => $mile_val ):
+  <div class="pzstrloc-wrapper">
+    <h1 class="pzstrloc-entry-title"><?php echo esc_html( 'Store Locator' ); ?><?php echo !empty($state) ? '<span> | '.$state.'</span>' : ''; ?></h1>
+    <div class="pzstrloc-states">
+      <?php 
+        if(!empty(pzstrloc_get_settings())):
+          foreach( pzstrloc_get_settings() as $key => $val ):
             ?>
-              <option value="<?php echo $mile_key;?>" <?php selected( '30', $mile_key ) ?>><?php echo $mile_val; ?></option>
+              <a href="<?php echo $val['url'];?>"><?php echo $val['name']; ?></a>
             <?php
           endforeach;
-        ?>
-      </select>
+        endif;
+      ?>
     </div>
+  </div>
+  <div class="pzstrloc-inputgroup">
+    <div class="pzstrloc-search-wrapper">
+      <div class="search-input-wrapper">
+        <input type="text" class="pzstrloc-input-address" id="pzstrloc-input-address" placeholder="Enter an address or zipcode" aria-label="Enter an address or zipcode">
+        <div id="search-result-wrapper" class="search-result-wrapper"></div>
+      </div>
+      <button class="pzstrloc-btn"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--!Font Awesome Free 6.5.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2024 Fonticons, Inc.--><path d="M505 442.7L405.3 343c-4.5-4.5-10.6-7-17-7H372c27.6-35.3 44-79.7 44-128C416 93.1 322.9 0 208 0S0 93.1 0 208s93.1 208 208 208c48.3 0 92.7-16.4 128-44v16.3c0 6.4 2.5 12.5 7 17l99.7 99.7c9.4 9.4 24.6 9.4 33.9 0l28.3-28.3c9.4-9.4 9.4-24.6 .1-34zM208 336c-70.7 0-128-57.2-128-128 0-70.7 57.2-128 128-128 70.7 0 128 57.2 128 128 0 70.7-57.2 128-128 128z"/></svg></button>
+      <button class="pzstrloc-btn" id="pzstrloc-current"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--!Font Awesome Free 6.5.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2024 Fonticons, Inc.--><path d="M444.5 3.5L28.7 195.4c-48 22.4-32 92.8 19.2 92.8h175.9v175.9c0 51.2 70.4 67.2 92.8 19.2l191.9-415.8c16-38.4-25.6-80-64-64z"/></svg></button>
+    </div>
+    <select id="pzstrloc-miles" class="pzstrloc-miles">
+      <?php 
+        foreach( pzstrloc_miles() as $mile_key => $mile_val ):
+          ?>
+            <option value="<?php echo $mile_key;?>" <?php selected( '30', $mile_key ) ?>><?php echo $mile_val; ?></option>
+          <?php
+        endforeach;
+      ?>
+    </select>
+  </div>
+  <?php if( empty($stores) ): ?>
+      <h2 class="error"><?php echo esc_html('No store found!','pz-store-locator'); ?></h2>
+  <?php else: ?>
     <div id="pzstrloc-map" style="width:100%;height:520px;">
       <p class="loading-image"><?php echo esc_html('Loading...','pz-store-locator'); ?></p>
     </div>
     <?php if(!empty($state)): ?>
       <?php include PZSTRLOC_PATH . 'templates/group-stores.php'; ?>
     <?php endif; ?>
+  <?php endif; ?>
 </div>
-<script src="<?php echo esc_url( PZSTRLOC_URL.'assets/js/leaflet.js' ); ?>"></script>
-<script src="<?php echo esc_url( PZSTRLOC_URL.'assets/js/geosearch.js' ); ?>"></script>
-<script>
+<?php if( !empty($stores) ): ?>
+  <script src="<?php echo esc_url( PZSTRLOC_URL.'assets/js/leaflet.js' ); ?>"></script>
+  <script src="<?php echo esc_url( PZSTRLOC_URL.'assets/js/geosearch.js' ); ?>"></script>
+  <script>
     const timeMap       = <?php echo wp_json_encode( pzstrloc_store_timing() ); ?>;
     const storesData    = <?php echo wp_json_encode( $stores ); ?>;
     const providerOSM   = new GeoSearch.OpenStreetMapProvider();  
@@ -56,63 +58,65 @@
     });
     var map = null;
     var current_location = null;
+    var miles_selection = document.getElementById('pzstrloc-miles');
+    var theMarker;
+    var theCircle;
 
-    const initMap       = ( geolocation = null ) => {
+    const initMap = () => {
+      document.getElementById("pzstrloc-map").innerHTML = '';
+      const lat = parseFloat( storesData[0]['lat'] );
+      const lng = parseFloat( storesData[0]['lng'] );
 
-        document.getElementById("pzstrloc-map").innerHTML = '';
-        const lat = geolocation ? geolocation.lat : parseFloat( storesData[0]['lat'] );
-        const lng = geolocation ? geolocation.lng : parseFloat( storesData[0]['lng'] );
+      var mapOptions = {
+        center: [ lat, lng ],
+        zoom: 10
+      }
+      // Creating a map object
+      map = new L.map('pzstrloc-map', mapOptions);
 
-        var mapOptions = {
-            center: [ lat, lng ],
-            zoom: 10
+      // Add store markers
+      Object.entries(storesData).forEach(([key, value]) => {
+
+        if ( !value['lat'] || !value['lng'] ) { return; }
+
+        const timeSet = value['time'];
+
+        let template = ` <div>`;
+
+        if ( value['title'] ) {
+          template += `<span class="dashicons dashicons-store"></span> ${value['title']}</br>`;
         }
-        // Creating a map object
-        map = new L.map('pzstrloc-map', mapOptions);
+        if ( value['address'] ) {
+          template += `<span class="dashicons dashicons-location-alt"></span> ${value['address']}</br>`;
+        }
+        if ( value['phone'] ) {
+          template += `<span class="dashicons dashicons-phone"></span> <a class="pzstrloc-phone-link" href="tel:${value['phone']}">${value['phone']}</a></br>`;
+        }
+        if ( value['website'] ) {
+          template += `<span class="dashicons dashicons-admin-site"></span> ${value['website']}</br>`;
+        }
+        // for (const [key, value] of Object.entries(timeSet)) {
+        //   if( !value || !value.length ){
+        //       continue;
+        //   }
+        //   template += `<strong>${timeMap[key]}</strong></br>`;
+          
+        //   value.forEach( ( value, index, array ) => {
+        //     template += `<span class="dashicons dashicons-clock"></span> ${value['time_start']} - ${value['time_end']}</br>`;
+        //   });
+        // }
+        
+        template += ` </div>`;
 
-        // Add store markers
-        Object.entries(storesData).forEach(([key, value]) => {
+        new L.marker( [ parseFloat(value['lat'] ), parseFloat( value['lng'] )], { icon: mapIcon } )
+        .bindPopup( template )
+        .addTo(map);
+      });
 
-            if ( !value['lat'] || !value['lng'] ) { return; }
-
-            const timeSet = value['time'];
-
-            let template = ` <div>`;
-
-            if ( value['title'] ) {
-              template += `<span class="dashicons dashicons-store"></span> ${value['title']}</br>`;
-            }
-            if ( value['address'] ) {
-              template += `<span class="dashicons dashicons-location-alt"></span> ${value['address']}</br>`;
-            }
-            if ( value['phone'] ) {
-              template += `<span class="dashicons dashicons-phone"></span> <a class="pzstrloc-phone-link" href="tel:${value['phone']}">${value['phone']}</a></br>`;
-            }
-            if ( value['website'] ) {
-              template += `<span class="dashicons dashicons-admin-site"></span> ${value['website']}</br>`;
-            }
-            // for (const [key, value] of Object.entries(timeSet)) {
-            //   if( !value || !value.length ){
-            //       continue;
-            //   }
-            //   template += `<strong>${timeMap[key]}</strong></br>`;
-              
-            //   value.forEach( ( value, index, array ) => {
-            //     template += `<span class="dashicons dashicons-clock"></span> ${value['time_start']} - ${value['time_end']}</br>`;
-            //   });
-            // }
-            
-            template += ` </div>`;
-
-            new L.marker( [ parseFloat(value['lat'] ), parseFloat( value['lng'] )], { icon: mapIcon } )
-                .bindPopup( template )
-                .addTo(map);
-        });
-
-        // Creating a Layer object
-        var layer = new L.TileLayer('http://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png');  
-        // Adding layer to the map
-        map.addLayer(layer);
+      // Creating a Layer object
+      var layer = new L.TileLayer('http://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png');  
+      // Adding layer to the map
+      map.addLayer(layer);
     }
 
     const options = {
@@ -127,9 +131,8 @@
         'lat': crd.latitude,
         'lon': crd.longitude
       };
-      map.panTo(new L.LatLng(crd.latitude, crd.longitude));
-      L.marker( [ parseFloat(crd.latitude), parseFloat(crd.longitude) ], { icon: defaultIcon } )
-      .addTo(map);
+      pzstrloc_set_loc([ parseFloat(crd.latitude), parseFloat(crd.longitude) ], 9, 'Current Location');
+      pzstrloc_set_miles([ parseFloat(crd.latitude), parseFloat(crd.longitude) ], miles_selection.value);
     }
 
     function error(err) {
@@ -168,36 +171,70 @@
           option.setAttribute("data-lon", item['x']);
         });
       } else {
-        search_results.innerHTML = 'No Address Found.';
+        search_results.innerHTML = '<div class="search-option">No Address Found.</div>';
       }
     }
 
     // Set Selected Search Address
     search_results.addEventListener("click", (event) => {
       var selected_option = event.target;
+
+      if(!selected_option.getAttribute("data-lat") && !selected_option.getAttribute("data-lon")){
+        search_results.innerHTML = '';
+        return;
+      }
+
       current_location = {
         'lat': parseFloat(selected_option.getAttribute("data-lat")),
         'lon': parseFloat(selected_option.getAttribute("data-lon"))
       };
-      map.panTo(new L.LatLng(selected_option.getAttribute("data-lat"), selected_option.getAttribute("data-lon")));
-      L.marker( [ parseFloat(selected_option.getAttribute("data-lat")), parseFloat(selected_option.getAttribute("data-lon")) ], { icon: defaultIcon } )
-      .bindPopup(`${selected_option.innerText}`)
-      .addTo(map);
+      pzstrloc_set_loc([ parseFloat(selected_option.getAttribute("data-lat")), parseFloat(selected_option.getAttribute("data-lon")) ], 9, selected_option.innerText);
+      pzstrloc_set_miles([ parseFloat(selected_option.getAttribute("data-lat")), parseFloat(selected_option.getAttribute("data-lon")) ], miles_selection.value);
       search_results.innerHTML = '';
     });
 
     // Set Miles Selection
-    var miles_selection = document.getElementById('pzstrloc-miles');
-
     miles_selection.addEventListener("change", function() {
       if(!current_location){
         alert('Please set your location / searched address.');
         return;
       }
-      console.log(current_location);
-      console.log(miles_selection.value);
-      console.log(miles_selection.options[miles_selection.selectedIndex].text)
-      
+
+      pzstrloc_set_miles([current_location.lat, current_location.lon], miles_selection.value);
+
+      // Insert Geofence checker
     });
 
-</script>
+    // Helper Functions
+    function pzstrloc_set_loc(coords, zoom, label) {
+      // Reset Current Marker
+      if (theMarker != undefined) {
+			  map.removeLayer(theMarker);
+      };
+      
+      map.flyTo(coords, zoom);
+      // map.panTo(coords);
+      // map.setZoom(zoom);
+      theMarker = L.marker( coords, { icon: defaultIcon } )
+      .bindPopup(label)
+      .addTo(map);
+    }
+
+    function pzstrloc_set_miles(coords, miles) {
+      var theRadius = miles * 1609.34  //1609.34 meters in a mile 
+
+      // Reset Geofence
+      if (theCircle != undefined) {
+        map.removeLayer(theCircle);
+      };
+
+      theCircle = L.circle(coords, theRadius , {
+        color: '#005191',
+        stroke: true,
+        weight: 3,
+        fillOpcaity: 1,
+        opacity: 1
+      }).addTo(map);
+    }
+  </script>
+<?php endif; ?>
