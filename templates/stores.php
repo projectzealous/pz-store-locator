@@ -59,7 +59,9 @@
     var map = null;
     var current_location = null;
     var miles_selection = document.getElementById('pzstrloc-miles');
+    var formatted_data = null;
     var theMarker;
+    var allMarkers = [];
     var theCircle;
 
     const initMap = () => {
@@ -74,47 +76,21 @@
       // Creating a map object
       map = new L.map('pzstrloc-map', mapOptions);
 
+      // Format data for GeoJSON
+      pzstrloc_data_format(storesData);
+
       // Add store markers
-      Object.entries(storesData).forEach(([key, value]) => {
-
-        if ( !value['lat'] || !value['lng'] ) { return; }
-
-        const timeSet = value['time'];
-
-        let template = ` <div>`;
-
-        if ( value['title'] ) {
-          template += `<span class="dashicons dashicons-store"></span> ${value['title']}</br>`;
-        }
-        if ( value['address'] ) {
-          template += `<span class="dashicons dashicons-location-alt"></span> ${value['address']}</br>`;
-        }
-        if ( value['phone'] ) {
-          template += `<span class="dashicons dashicons-phone"></span> <a class="pzstrloc-phone-link" href="tel:${value['phone']}">${value['phone']}</a></br>`;
-        }
-        if ( value['website'] ) {
-          template += `<span class="dashicons dashicons-admin-site"></span> ${value['website']}</br>`;
-        }
-        // for (const [key, value] of Object.entries(timeSet)) {
-        //   if( !value || !value.length ){
-        //       continue;
-        //   }
-        //   template += `<strong>${timeMap[key]}</strong></br>`;
-          
-        //   value.forEach( ( value, index, array ) => {
-        //     template += `<span class="dashicons dashicons-clock"></span> ${value['time_start']} - ${value['time_end']}</br>`;
-        //   });
-        // }
-        
-        template += ` </div>`;
-
-        new L.marker( [ parseFloat(value['lat'] ), parseFloat( value['lng'] )], { icon: mapIcon } )
-        .bindPopup( template )
-        .addTo(map);
-      });
+      allMarkers = L.geoJson(formatted_data, {
+        pointToLayer(feature, latlng) {
+          return L.marker(latlng, {icon: mapIcon});
+        },
+      }).bindPopup(function (layer) {
+        return layer.feature.properties.popup;
+      }).addTo(map);
+      
 
       // Creating a Layer object
-      var layer = new L.TileLayer('http://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png');  
+      var layer = new L.TileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png');  
       // Adding layer to the map
       map.addLayer(layer);
     }
@@ -201,8 +177,6 @@
       }
 
       pzstrloc_set_miles([current_location.lat, current_location.lon], miles_selection.value);
-
-      // Insert Geofence checker
     });
 
     // Helper Functions
@@ -213,15 +187,30 @@
       };
       
       map.flyTo(coords, zoom);
-      // map.panTo(coords);
-      // map.setZoom(zoom);
       theMarker = L.marker( coords, { icon: defaultIcon } )
       .bindPopup(label)
       .addTo(map);
     }
 
     function pzstrloc_set_miles(coords, miles) {
-      var theRadius = miles * 1609.34  //1609.34 meters in a mile 
+      var onRadiusLoc = [];
+      var theRadius = miles * 1609.34;  //1609.34 meters in a mile 
+
+      allMarkers.eachLayer(function(layer) {
+        lat_lon = layer.getLatLng();
+
+        // Distance from our circle marker To current point in meters
+        distance_from_centerPoint = lat_lon.distanceTo(coords);
+
+        // See if meters is within radius, add the to array
+        if (distance_from_centerPoint <= theRadius) {
+          onRadiusLoc.push(layer);  
+        }
+      });
+      // console.log(onRadiusLoc);
+      Object.entries(onRadiusLoc).forEach(([key, value]) => {
+        console.log(value.feature.properties.title);
+      });
 
       // Reset Geofence
       if (theCircle != undefined) {
@@ -235,6 +224,64 @@
         fillOpcaity: 1,
         opacity: 1
       }).addTo(map);
+    }
+
+    function pzstrloc_data_format(data) {
+      formatted_data = ({
+        "type": "FeatureCollection",
+        "features": []
+      });
+
+      Object.entries(data).forEach(([key, value]) => {
+
+        if ( !value['lat'] || !value['lng'] ) { return; }
+
+        const timeSet = value['time'];
+
+        let template = ` <div>`;
+
+        if ( value['title'] ) {
+          template += `<span class="dashicons dashicons-store"></span> ${value['title']}</br>`;
+        }
+        if ( value['address'] ) {
+          template += `<span class="dashicons dashicons-location-alt"></span> ${value['address']}</br>`;
+        }
+        if ( value['phone'] ) {
+          template += `<span class="dashicons dashicons-phone"></span> <a class="pzstrloc-phone-link" href="tel:${value['phone']}">${value['phone']}</a></br>`;
+        }
+        if ( value['website'] ) {
+          template += `<span class="dashicons dashicons-admin-site"></span> ${value['website']}</br>`;
+        }
+        // for (const [key, value] of Object.entries(timeSet)) {
+        //   if( !value || !value.length ){
+        //       continue;
+        //   }
+        //   template += `<strong>${timeMap[key]}</strong></br>`;
+          
+        //   value.forEach( ( value, index, array ) => {
+        //     template += `<span class="dashicons dashicons-clock"></span> ${value['time_start']} - ${value['time_end']}</br>`;
+        //   });
+        // }
+        
+        template += ` </div>`;
+
+        var item = ({
+          "type": "Feature",
+          "geometry": {
+            "type": "Point",
+            "coordinates": [value['lng'], value['lat']]
+          },
+          "properties": {
+            "title": value['title'],
+            "address": value['address'],
+            "phone": value['phone'],
+            "time": null,
+            "website": value['website'],
+            "popup": template
+          }
+        });
+        formatted_data.features.push(item);
+      });
     }
   </script>
 <?php endif; ?>
