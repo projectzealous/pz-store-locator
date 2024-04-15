@@ -1,3 +1,6 @@
+#pzstrloc-map {
+  z-index: 1;
+}
 .pzstrloc-states a {
   text-decoration: none !important;
   font-weight: 600;
