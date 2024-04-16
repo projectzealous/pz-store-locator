@@ -39,4 +39,4 @@ function pzstrloc_scripts_callback(){
   wp_enqueue_style( 'pzstrloc-geosearch-style', PZSTRLOC_URL.'assets/css/geosearch.css', array(), PZSTRLOC_VERSION );
   wp_enqueue_style('dashicons');
 }
-add_action( 'wp_enqueue_scripts', 'pzstrloc_scripts_callback' );
+add_action( 'wp_enqueue_scripts', 'pzstrloc_scripts_callback', 999 );
