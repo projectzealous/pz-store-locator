@@ -204,12 +204,11 @@
 
         // See if meters is within radius, add the to array
         if (distance_from_centerPoint <= theRadius) {
-          onRadiusLoc.push(layer);  
+          onRadiusLoc.push(layer); 
+          layer.setOpacity(1); 
+        } else {
+          layer.setOpacity(0);
         }
-      });
-      // console.log(onRadiusLoc);
-      Object.entries(onRadiusLoc).forEach(([key, value]) => {
-        console.log(value.feature.properties.title);
       });
 
       // Reset Geofence
@@ -224,6 +223,8 @@
         fillOpcaity: 1,
         opacity: 1
       }).addTo(map);
+
+      map.fitBounds(theCircle.getBounds());
     }
 
     function pzstrloc_data_format(data) {
