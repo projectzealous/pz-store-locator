@@ -86,8 +86,6 @@
         zoom: zoom_lvl
       }
 
-      console.log(mapOptions);
-
       // Creating a map object
       map = new L.map('pzstrloc-map', mapOptions);
 
