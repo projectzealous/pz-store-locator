@@ -82,7 +82,8 @@
 .pzstrloc-title {
   margin-bottom: 5px !important;
 }
-.pzstrloc-phone a {
+.pzstrloc-phone a,
+.pzstrloc-email a {
   text-decoration: none !important;
   color: #4b4f58;
 }
@@ -90,7 +91,8 @@
   max-width: calc(33.33% - 50px);
   width: 100%;
 }
-.pzstrloc-phone a:hover {
+.pzstrloc-phone a:hover,
+.pzstrloc-email a:hover {
   color: #005191;
 }
 .pzstrloc-time {
