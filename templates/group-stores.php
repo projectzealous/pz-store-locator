@@ -1,4 +1,4 @@
-<div class="pzstrloc-groupstores">
+<div id="pzstrloc-groupstores" class="pzstrloc-groupstores">
   <?php foreach($stores as $store): ?>
   <div class="pzstrloc-storedetails">
     <h5 class="pzstrloc-title"><?php echo $store['title']; ?></h5>
@@ -6,6 +6,9 @@
       <p class="pzstrloc-phone"><span class="dashicons dashicons-phone"></span> <a class="pzstrloc-phone-link" href="tel:<?php echo $store['phone']; ?>"><?php echo $store['phone']; ?></a></p>
     <?php endif; ?>
     <p class="pzstrloc-address"><span class="dashicons dashicons-location-alt"></span> <?php echo $store['address']; ?></p>
+    <?php if ( !empty($store['email']) ): ?>
+      <p class="pzstrloc-email"><span class="dashicons dashicons-email"></span> <a class="pzstrloc-email-link" href="mailto:<?php echo $store['email']; ?>"><?php echo $store['email']; ?></a></p>
+    <?php endif; ?>
     <?php if ( !empty($store['time']) ): ?>
       <p class="pzstrloc-time"><span class="dashicons dashicons-clock"></span> Open now</p>
     <?php endif; ?>

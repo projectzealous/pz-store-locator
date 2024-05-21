@@ -107,7 +107,7 @@
     const addressLat    = document.getElementById('pzstrloc_lat');
     const addressLng    = document.getElementById('pzstrloc_lng');
     const mapIcon       = L.icon({
-        iconUrl: "<?php echo esc_url( PZSTRLOC_URL.'assets/images/icon.png' ); ?>"
+      iconUrl: "<?php echo esc_url( PZSTRLOC_URL.'assets/images/ais-marker.png' ); ?>"
     });
     // Creating map options
     var mapOptions = {

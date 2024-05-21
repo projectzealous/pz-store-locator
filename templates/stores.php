@@ -48,9 +48,9 @@
   <script>
     const timeMap       = <?php echo wp_json_encode( pzstrloc_store_timing() ); ?>;
     const storesData    = <?php echo wp_json_encode( $stores ); ?>;
-    const providerOSM   = new GeoSearch.OpenStreetMapProvider();  
+    const providerOSM   = new GeoSearch.OpenStreetMapProvider({ params: { countrycodes: 'au' } });  
     const mapIcon       = L.icon({
-      iconUrl: "<?php echo esc_url( PZSTRLOC_URL.'assets/images/icon.png' ); ?>"
+      iconUrl: "<?php echo esc_url( PZSTRLOC_URL.'assets/images/ais-marker.png' ); ?>"
     });
     const defaultIcon   = L.icon({
       iconUrl: "<?php echo esc_url( PZSTRLOC_URL.'assets/images/marker.png' ); ?>"
@@ -62,16 +62,32 @@
     var theMarker;
     var allMarkers = [];
     var theCircle;
+    var stateSelected = document.getElementById('pzstrloc-groupstores');
+    var center_coords = [];
+    var zoom_lvl = 6;
 
     const initMap = () => {
       document.getElementById("pzstrloc-map").innerHTML = '';
+
+      // Set Center via 1st Location in site
       const lat = parseFloat( storesData[0]['lat'] );
       const lng = parseFloat( storesData[0]['lng'] );
 
-      var mapOptions = {
-        center: [ lat, lng ],
-        zoom: 10
+      if(typeof stateSelected  !== 'undefined' && stateSelected !== null){
+        center_coords = [ lat, lng ];
+      } else {
+        // Center of Australia
+        center_coords = [ -25.274400, 133.775100 ];
+        zoom_lvl = 4;
       }
+
+      var mapOptions = {
+        center: center_coords,
+        zoom: zoom_lvl
+      }
+
+      console.log(mapOptions);
+
       // Creating a map object
       map = new L.map('pzstrloc-map', mapOptions);
 
@@ -202,9 +218,9 @@
       .addTo(map);
     }
 
-    function pzstrloc_set_miles(coords, miles) {
+    function pzstrloc_set_miles(coords, km) {
       var onRadiusLoc = [];
-      var theRadius = miles * 1609.34;  //1609.34 meters in a mile 
+      var theRadius = km * 1000;  //1000 meters in a km 
 
       allMarkers.eachLayer(function(layer) {
         lat_lon = layer.getLatLng();
