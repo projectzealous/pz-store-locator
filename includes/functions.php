@@ -29,19 +29,19 @@ function pzstrloc_store_timing(){
 }
 function pzstrloc_miles(){
   $miles = array(
-    '5'   => '5 mi',
-    '10'  => '10 mi',
-    '20'  => '20 mi',
-    '30'  => '30 mi',
-    '40'  => '40 mi',
-    '50'  => '50 mi',
-    '75'  => '75 mi',
-    '100' => '100 mi',
-    '125' => '125 mi',
-    '150' => '150 mi',
-    '200' => '200 mi',
-    '250' => '250 mi',
-    '300' => '300 mi',
+    '5'   => '5 km',
+    '10'  => '10 km',
+    '20'  => '20 km',
+    '30'  => '30 km',
+    '40'  => '40 km',
+    '50'  => '50 km',
+    '75'  => '75 km',
+    '100' => '100 km',
+    '125' => '125 km',
+    '150' => '150 km',
+    '200' => '200 km',
+    '250' => '250 km',
+    '300' => '300 km',
   );
   return apply_filters('pzstrloc_miles', $miles);
 }
@@ -76,6 +76,7 @@ function pzstrloc_get_stores_data( $excl_no_geo = true, $state = null ){
             $store['lng']       = $lng;
             $store['address']   = implode(", ", array_filter($address) );
             $store['phone']     = get_post_meta( $store['ID'], 'pzstrloc_phone', true );
+            $store['email']     = get_post_meta( $store['ID'], 'pzstrloc_email', true );
             $store['time']      = $time_schedule;
             $store['website']   = get_post_meta( $store['ID'], 'pzstrloc_website', true );
             return $store;
