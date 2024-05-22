@@ -46,9 +46,9 @@ function pzstrloc_store_post_type() {
 		'show_in_admin_bar'     => true,
 		'show_in_nav_menus'     => true,
 		'can_export'            => true,
-		'has_archive'           => true,
+		'has_archive'           => false,
 		'exclude_from_search'   => true,
-		'publicly_queryable'    => false,
+		'publicly_queryable'    => true,
 		'capability_type'       => 'post',
     'rewrite'               => array( 'slug' => 'stores' ),
 	);
@@ -154,3 +154,17 @@ function pzstrloc_register_settings(){
   register_setting( 'pzstrloc_settings_group', 'pzstrloc_settings' );
 }
 add_action( 'admin_init', 'pzstrloc_register_settings' );
+
+function pzstrloc_template($template) {
+  global $post;   
+  if( $post && $post->post_type !=  'pz-stores'){
+    return $template;
+  }
+  if( is_single() ){
+    if ( file_exists( PZSTRLOC_PATH . 'templates/single.php' ) ) {
+      return PZSTRLOC_PATH . 'templates/single.php';
+    }
+  }
+  return $template;
+}
+add_filter( 'single_template', 'pzstrloc_template' );
