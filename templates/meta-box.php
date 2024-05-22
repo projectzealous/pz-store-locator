@@ -131,7 +131,7 @@
         searchLabel: '<?php echo esc_attr("Search Address", "pz-store-locator"); ?>',
         autoClose: true,
     });
-    map.addControl(search);
+    // map.addControl(search);
     map.on('geosearch/showlocation', function(result) { 
         const addressValue = result.location.label;
         const addressArr   = addressValue.split(',').reverse();
