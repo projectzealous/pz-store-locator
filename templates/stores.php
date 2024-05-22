@@ -101,9 +101,13 @@
         return layer.feature.properties.popup;
       }).addTo(map);
       
-
       // Creating a Layer object
-      var layer = new L.TileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png');  
+      // var layer = new L.TileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png');  
+
+      var layer = new L.TileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community'
+      });  
+
       // Adding layer to the map
       map.addLayer(layer);
     }
@@ -266,7 +270,7 @@
         let template = ` <div>`;
 
         if ( value['title'] ) {
-          template += `<span class="dashicons dashicons-store"></span> ${value['title']}</br>`;
+          template += `<a class="pzstrloc-link" href="${value['link']}"><span class="dashicons dashicons-store"></span> ${value['title']}</a></br>`;
         }
         if ( value['address'] ) {
           template += `<span class="dashicons dashicons-location-alt"></span> ${value['address']}</br>`;

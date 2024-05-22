@@ -75,6 +75,7 @@ function pzstrloc_get_stores_data( $excl_no_geo = true, $state = null ){
             $store['lat']       = $lat;
             $store['lng']       = $lng;
             $store['address']   = implode(", ", array_filter($address) );
+            $store['link']      = get_the_permalink( $store['ID'] );
             $store['phone']     = get_post_meta( $store['ID'], 'pzstrloc_phone', true );
             $store['email']     = get_post_meta( $store['ID'], 'pzstrloc_email', true );
             $store['time']      = $time_schedule;
