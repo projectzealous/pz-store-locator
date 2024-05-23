@@ -35,7 +35,7 @@
   padding: 12px 15px !important;
   font-size: 14px;
 }
-.page .pzstrloc-miles {
+.pzstrloc-miles {
   margin-left: 10px;
   font-size: 14px !important;
   width: fit-content;
@@ -84,7 +84,8 @@
 }
 .pzstrloc-phone a,
 .pzstrloc-email a,
-.pzstrloc-link {
+.pzstrloc-link,
+.pzstrloc-title a {
   text-decoration: none !important;
   color: #4b4f58 !important;
 }
@@ -158,6 +159,59 @@
   top: 10px;
   right: 15px;
 }
+/* Single Page */
+.pzstrloc-single-main {
+  width: 100%;
+  padding: 50px 20px;
+  margin: auto;
+}
+.pzstrloc-single-wrapper {
+  display: flex;
+  align-items: center;
+  margin-bottom: 20px;
+}
+.pzstrloc-single-wrapper .pzstrloc-inputgroup {
+  margin-bottom: 0;
+}
+.pzstrloc-store-wrapper {
+  display: flex;
+  gap: 20px;
+}
+.pzstrloc-store-details {
+  max-width: 400px;
+  width: 100%;
+  padding: 20px;
+  border: 2px solid #ddd;
+  margin-top: 0;
+  border-radius: 3px;
+  background: #fff;
+  color: #666;
+}
+.pzstrloc-store-details .get-directions {
+  color: #005191;
+  background-color: #FFFFFF;
+  border-style: solid;
+  border-width: 2px 2px 2px 2px;
+  border-color: #005191;
+  padding: 10px 20px 10px 20px;
+  display: block;
+  max-width: fit-content;
+  margin-bottom: 20px;
+}
+.pzstrloc-detail {
+  margin-bottom: 10px;
+}
+.pzstrloc-detail a {
+  text-decoration: none;
+}
+.pzstrloc-hours-wrapper {
+  margin-bottom: 10px;
+}
+.pzstrloc-day {
+  display: inline-block;
+  max-width: 100px;
+  width: 100%;
+}
 
 @keyframes spin {
   to { -webkit-transform: rotate(360deg); }
@@ -186,14 +240,20 @@
     flex-direction: column;
     gap: 20px;
   }
-  .page .pzstrloc-miles {
-    margin-left: 0;
-  }
   .pzstrloc-search-wrapper {
     max-width: 100% !important;
   }
-  .page .pzstrloc-miles {
+  .pzstrloc-miles {
+    margin-left: 0;
     width: 100% !important;
     padding: 12px !important;
+  }
+  .pzstrloc-single-wrapper,
+  .pzstrloc-store-wrapper {
+    flex-direction: column-reverse;
+    gap: 20px;
+  }
+  .pzstrloc-store-details {
+    max-width: 100%;
   }
 }

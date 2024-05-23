@@ -1,7 +1,7 @@
-<div id="pzstrloc-groupstores" class="pzstrloc-groupstores">
+<div id="pzstrloc-store" class="pzstrloc-groupstores">
   <?php foreach($stores as $store): ?>
   <div class="pzstrloc-storedetails">
-    <h5 class="pzstrloc-title"><?php echo $store['title']; ?></h5>
+    <h5 class="pzstrloc-title"><a href="<?php echo $store['link']; ?>"><?php echo $store['title']; ?></a></h5>
     <?php if ( !empty($store['phone']) ): ?>
       <p class="pzstrloc-phone"><span class="dashicons dashicons-phone"></span> <a class="pzstrloc-phone-link" href="tel:<?php echo $store['phone']; ?>"><?php echo $store['phone']; ?></a></p>
     <?php endif; ?>

@@ -17,15 +17,15 @@ function pzstrloc_get_stores($state = null){
     return $wpdb->get_results( "SELECT ID, post_title as title FROM {$wpdb->posts} WHERE post_type LIKE 'pz-stores' AND post_status LIKE 'publish'", ARRAY_A );
 }
 function pzstrloc_store_timing(){
-    return [
-        'mon' => __('Monday', 'pz-store-locator'),
-        'tue' => __('Tuesday', 'pz-store-locator'),
-        'wed' => __('Wednesday', 'pz-store-locator'),
-        'thu' => __('Thursday', 'pz-store-locator'),
-        'fri' => __('Friday', 'pz-store-locator'),
-        'sat' => __('Saturday', 'pz-store-locator'),
-        'sun' => __('Sunday', 'pz-store-locator'),
-    ];
+  return [
+    'mon' => __('Monday', 'pz-store-locator'),
+    'tue' => __('Tuesday', 'pz-store-locator'),
+    'wed' => __('Wednesday', 'pz-store-locator'),
+    'thu' => __('Thursday', 'pz-store-locator'),
+    'fri' => __('Friday', 'pz-store-locator'),
+    'sat' => __('Saturday', 'pz-store-locator'),
+    'sun' => __('Sunday', 'pz-store-locator'),
+  ];
 }
 function pzstrloc_miles(){
   $miles = array(
@@ -101,4 +101,36 @@ add_shortcode( 'pz-multiple-location', 'pzstrloc_shortcode_callback' );
 function pzstrloc_get_settings() {
   $settings = !empty(get_option('pzstrloc_settings', null )) ? get_option('pzstrloc_settings', null ) : null;
   return apply_filters( 'pzstrloc_get_settings_option', $settings );
+}
+
+function pzstrloc_current_store( $id ){
+  $data               = [];
+  $store_time_slot    = pzstrloc_store_timing();
+
+  $time_schedule  = [];
+  foreach ( $store_time_slot as $key => $value ) {
+    $time_schedule[$key] = get_post_meta( $id, $key.'_time', true );
+  }
+
+  $address = array(
+    get_post_meta( $id, 'pzstrloc_street', true ),
+    get_post_meta( $id, 'pzstrloc_city', true ),
+    get_post_meta( $id, 'pzstrloc_state', true ),
+    get_post_meta( $id, 'pzstrloc_zipcode', true ),
+    get_post_meta( $id, 'pzstrloc_country', true )
+  );
+
+  $data[] = array(
+    'title'   => get_the_title( $id ),
+    'lat'     => get_post_meta( $id, 'pzstrloc_lat', true ),
+    'lng'     => get_post_meta( $id, 'pzstrloc_lng', true ),
+    'address' => implode(", ", array_filter($address) ),
+    'link'    => get_the_permalink( $id ),
+    'phone'   => get_post_meta( $id, 'pzstrloc_phone', true ),
+    'email'   => get_post_meta( $id, 'pzstrloc_email', true ),
+    'time'    => $time_schedule,
+    'website' => get_post_meta( $id, 'pzstrloc_website', true ),
+  );
+
+  return $data;
 }
