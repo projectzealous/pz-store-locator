@@ -142,14 +142,16 @@ search_results.addEventListener("click", (event) => {
 });
 
 // Set Miles Selection
-miles_selection.addEventListener("change", function() {
-  if(!current_location){
-    alert('Please set your location / searched address.');
-    return;
-  }
+if(typeof miles_selection  !== 'undefined' && miles_selection !== null){
+	miles_selection.addEventListener("change", function() {
+	  if(!current_location){
+		alert('Please set your location / searched address.');
+		return;
+	  }
 
-  pzstrloc_set_miles([current_location.lat, current_location.lon], miles_selection.value);
-});
+	  pzstrloc_set_miles([current_location.lat, current_location.lon], miles_selection.value);
+	});
+}
 
 // Helper Functions
 function pzstrloc_set_loc(coords, zoom, label) {
