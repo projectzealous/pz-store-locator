@@ -83,12 +83,6 @@ function pzstrloc_save_custom_meta_boxes( $post_id, $post ){
 		return false;
 	}
 
-	if( isset($_POST['pzstrloc_fname']) ){
-        update_post_meta( $post_id, 'pzstrloc_fname', sanitize_text_field( $_POST['pzstrloc_fname'] ) );
-    }
-	if( isset($_POST['pzstrloc_lname']) ){
-        update_post_meta( $post_id, 'pzstrloc_lname', sanitize_text_field( $_POST['pzstrloc_lname'] ) );
-    }
     if( isset($_POST['pzstrloc_lat']) ){
         update_post_meta( $post_id, 'pzstrloc_lat', sanitize_text_field( $_POST['pzstrloc_lat'] ) );
     }
