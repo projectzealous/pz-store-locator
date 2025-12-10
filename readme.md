@@ -1,3 +1,16 @@
+## Description
+The PZ Store Locator repository contains the code for a specialized application or module designed to integrate a comprehensive store and business location finding tool into a website or web application within the Project Zealous (PZ) ecosystem.
+
+This system allows customers to easily search for and find the nearest physical store, dealer, office, or service location based on geographical parameters, such as zip code, city, or their current GPS coordinates.
+
+## Features
+- Uses location data (latitude/longitude) to calculate distances and display results nearest to the user's input location.
+- Includes the front-end components and API integration for displaying results visually on an interactive map (e.g., Google Maps or OpenStreetMap), complete with pins for each location.
+- A backend area for administrators to upload, edit, and manage the details (address, phone, hours, photos) of all location listings.
+- Allows users to filter locations based on specific criteria (e.g., services offered, specific products, open status).
+- Provides functionality to link to a navigation service to generate directions from the user's current location to the selected store.
+- Designed for fast search results, even when handling a large database of locations.
+
 === PZ Store Locator ===
 Contributors: Project Zealous
 Tags: business location, geocoding, Store Locator, Store, Google Maps
