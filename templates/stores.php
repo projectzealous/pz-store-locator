@@ -37,9 +37,9 @@
     <div id="pzstrloc-map" style="width:100%;height:520px;">
       <p class="loading-image"><?php echo esc_html('Loading...','pz-store-locator'); ?></p>
     </div>
-    <?php if(!empty($state)): ?>
+    <?php // if(!empty($state)): ?>
       <?php include PZSTRLOC_PATH . 'templates/group-stores.php'; ?>
-    <?php endif; ?>
+    <?php // endif; ?>
   <?php endif; ?>
 </div>
 <?php if( !empty($stores) ): ?>
@@ -48,6 +48,8 @@
   <script>
     const timeMap       = <?php echo wp_json_encode( pzstrloc_store_timing() ); ?>;
     const storesData    = <?php echo wp_json_encode( $stores ); ?>;
+    const ajaxURL       = "<?php echo admin_url( 'admin-ajax.php' ); ?>";
+    const security      = "<?php echo wp_create_nonce( 'catsy-ajax-nonce' ); ?>";
     const mapIcon       = L.icon({
       iconUrl: "<?php echo esc_url( PZSTRLOC_URL.'assets/images/ais-marker.png' ); ?>"
     });

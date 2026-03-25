@@ -27,6 +27,9 @@
   </div>
   <div id="pzstrloc-store" class="pzstrloc-store-wrapper">
     <div class="pzstrloc-store-details">
+      <?php if(!empty($store[0]['img_url'])): ?>
+        <img src="<?php echo esc_url( $store[0]['img_url'] ); ?>" alt="<?php echo esc_attr( $store[0]['title'] ); ?>" style="margin-bottom: 10px;" />
+      <?php endif; ?>
       <h3><?php echo esc_html($store[0]['title']); ?></h3>
       <?php if(!empty($store[0]['address'])): ?>
         <p class="pzstrloc-detail address"><?php echo esc_html($store[0]['address']); ?></p>
@@ -41,10 +44,17 @@
       <?php if(!empty($store[0]['time'])): ?>
         <div class="pzstrloc-store-hours">
           <h3>Store Hours</h3>
-          <?php foreach($store[0]['time'] as $key => $val): ?>
+          <?php foreach($store[0]['time'] as $key => $val): 
+            $available = get_post_meta( get_the_ID(), $key.'_available', true ) ? 'Closed' : 'Open';
+            ?>
             <div class="pzstrloc-hours-wrapper">
               <span class="pzstrloc-day"><?php echo pzstrloc_store_timing()[$key] .': '; ?></span>
-              <span class="pzstrloc-hour"><?php echo $val[0]['time_start'] .' - '. $val[0]['time_end']; ?></span>
+              <span class="pzstrloc-hour">
+                <?php if($available == 'Closed') : ?>
+                  Closed
+                <?php else: ?>
+                  <?php echo $val[0]['time_start'] .' - '. $val[0]['time_end']; ?></span>
+                <?php endif; ?>
             </div>
           <?php endforeach; ?>
         </div>
@@ -60,6 +70,8 @@
 <script>
   const timeMap       = <?php echo wp_json_encode( pzstrloc_store_timing() ); ?>;
   const storesData    = <?php echo wp_json_encode( $store ); ?>;
+  const ajaxURL       = "<?php echo admin_url( 'admin-ajax.php' ); ?>";
+  const security      = "<?php echo wp_create_nonce( 'catsy-ajax-nonce' ); ?>";
   const mapIcon       = L.icon({
     iconUrl: "<?php echo esc_url( PZSTRLOC_URL.'assets/images/ais-marker.png' ); ?>"
   });

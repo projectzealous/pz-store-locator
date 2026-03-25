@@ -1,4 +1,4 @@
-const providerOSM   = new GeoSearch.OpenStreetMapProvider({ params: { countrycodes: 'au' } });  
+const providerOSM     = new GeoSearch.OpenStreetMapProvider({ params: { countrycodes: 'au' } });  
 var map = null;
 var current_location = null;
 var miles_selection = document.getElementById('pzstrloc-miles');
@@ -76,6 +76,105 @@ function error(err) {
   return;
 }
 
+function getNearbyStores(stores, centerLat, centerLng, maxDistanceKm) {
+  const R = 6371; // Earth's radius in km
+  function haversineDistance(lat1, lng1, lat2, lng2) {
+    const toRad = angle => (angle * Math.PI) / 180;
+    const dLat = toRad(lat2 - lat1);
+    const dLng = toRad(lng2 - lng1);
+    const a =
+      Math.sin(dLat / 2) ** 2 +
+      Math.cos(toRad(lat1)) *
+        Math.cos(toRad(lat2)) *
+        Math.sin(dLng / 2) ** 2;
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    return R * c;
+  }
+
+  return stores
+    .map(store => {
+      const lat = parseFloat(store.lat);
+      const lng = parseFloat(store.lng);
+      const distance = haversineDistance(centerLat, centerLng, lat, lng);
+      return { ...store, distance };
+    })
+    .filter(store => store.distance <= maxDistanceKm)
+    .sort((a, b) => a.distance - b.distance);
+}
+
+function displayNearByStoreDistance(stores, centerLat, centerLng, maxDistanceKm) {
+  const nearbyStores = getNearbyStores(stores, centerLat, centerLng, maxDistanceKm);
+  const mapWrapper = document.getElementById('pzstrloc-map-wrapper');
+
+  if (!mapWrapper) {
+    return;
+  }
+
+  // Remove or create store container
+  let storeDiv = document.getElementById('pzstrloc-store');
+
+  if (!storeSelected) {
+    // If it doesn't already exist, add the container
+    if (!storeDiv) {
+      storeDiv = document.createElement('div');
+      storeDiv.id = 'pzstrloc-store';
+      storeDiv.className = 'pzstrloc-groupstores';
+      mapWrapper.appendChild(storeDiv);
+    }
+  } else {
+    // Clear existing content
+    if (storeDiv) {
+      storeDiv.innerHTML = '';
+    }
+  }
+
+  if (nearbyStores.length > 0) {
+    let template = '';
+
+    nearbyStores.forEach(function (store) {
+      template += `
+        <div class="pzstrloc-storedetails">`;
+
+      if (store?.img_url) {
+        template += `<img src="${store.img_url}" alt="${store?.title || ''}" style="margin-bottom: 10px;" />`;
+      }
+		  
+	  template += `<h5 class="pzstrloc-title"><a href="${store?.link || '#'}">${store?.title || 'Untitled Store'}</a></h5>`;
+
+      if (store?.phone) {
+        template += `<p class="pzstrloc-phone"><span class="dashicons dashicons-phone"></span> <a class="pzstrloc-phone-link" href="tel:${store.phone}">${store.phone}</a></p>`;
+      }
+
+      if (store?.address) {
+        template += `<p class="pzstrloc-address"><span class="dashicons dashicons-location-alt"></span> ${store.address}</p>`;
+      }
+
+      if (store?.time) {
+        template += `<p class="pzstrloc-time"><span class="dashicons dashicons-clock"></span> Open now</p>`;
+      }
+
+      if (store?.website) {
+        template += `<a href="${store.website}" target="_blank" class="pzstrloc-website"><span class="dashicons dashicons-admin-site"></span> ${store.website}</a>`;
+      }
+
+      if (store?.address) {
+        const encodedAddress = encodeURIComponent(store.address);
+        template += `<p class="pzstrloc-iframe"><iframe src="https://www.google.com/maps?q=${encodedAddress}&output=embed" width="100%" height="155" style="border:0;" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></p>`;
+      }
+
+      template += `</div>`;
+    });
+
+    if (storeDiv) {
+      storeDiv.innerHTML = template;
+    }
+  } else {
+    if (storeDiv) {
+      storeDiv.innerHTML = '<p>No nearby stores found.</p>';
+    }
+  }
+}
+
 // Start Load Map
 initMap();
 
@@ -86,36 +185,72 @@ document.getElementById("pzstrloc-current").addEventListener("click", function()
 
 // Search Location
 var typingTimer;
-var search = document.getElementById('pzstrloc-input-address');
+var search         = document.getElementById('pzstrloc-input-address');
 var search_results = document.getElementById('search-result-wrapper');
 
 search.addEventListener('keyup', () => {
   clearTimeout(typingTimer);
+
+  search_results.style.removeProperty('max-height');
+  search_results.style.removeProperty('overflow-y');
+
   if (search.value) {
     typingTimer = setTimeout(doneTyping, 1500);
   }
 });
 
+async function searchSiteStore(address = '') {
+  try {
+    const response = await fetch( ajaxURL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+      },
+      body: new URLSearchParams({
+        action: 'search_site_store',
+        nonce: security,
+        address: address
+      })
+    });
+    const data = await response.json();
+    if (data.success) {
+      return data.data;
+    } else {
+      return [];
+    }
+  } catch (error) {
+    return [];
+  }
+}
+
 async function doneTyping () {
   const input_wrapper = document.querySelector('.search-input-wrapper');
-  const loader = document.createElement("div");
+  const loader        = document.createElement("div");
   
   input_wrapper.setAttribute("class", "search-input-wrapper searching");
   loader.setAttribute('id', 'loading');
   input_wrapper.appendChild(loader);
 
-  const results = await providerOSM.search({ query: search.value });
+  const providerResults   = await providerOSM.search({ query: search.value });
+  const siteResult        = await searchSiteStore( search.value );
+  const results           = [...siteResult, ...providerResults];
   search_results.innerHTML = '';
 
   if(results.length > 0) {
     results.forEach(function(item, index) {
-      search_results.innerHTML += `<div class="search-option search-${item['raw']['place_id']}">${item['label']}</div>`;
-      var option = document.querySelector(`.search-${item['raw']['place_id']}`);
+      const placeID = item?.raw ? item['raw']['place_id'] : item?.place_id ;
+
+      search_results.innerHTML += `<div class="search-option search-${placeID}">${item['label']}</div>`;
+      var option = document.querySelector(`.search-${placeID}`);
       option.setAttribute("data-lat", item['y']);
       option.setAttribute("data-lon", item['x']);
     });
     input_wrapper.setAttribute("class", "search-input-wrapper");
     document.getElementById("loading").remove();
+
+    search_results.style.maxHeight = '600px';
+    search_results.style.overflowY = 'scroll';
+
   } else {
     search_results.innerHTML = '<div class="search-option">No Address Found.</div>';
     input_wrapper.setAttribute("class", "search-input-wrapper");
@@ -126,18 +261,25 @@ async function doneTyping () {
 // Set Selected Search Address
 search_results.addEventListener("click", (event) => {
   var selected_option = event.target;
+  search_results.style.removeProperty('max-height');
+  search_results.style.removeProperty('overflow-y');
 
   if(!selected_option.getAttribute("data-lat") && !selected_option.getAttribute("data-lon")){
     search_results.innerHTML = '';
     return;
   }
 
+  search.value = selected_option.innerText;
+
   current_location = {
     'lat': parseFloat(selected_option.getAttribute("data-lat")),
     'lon': parseFloat(selected_option.getAttribute("data-lon"))
   };
+
+  const distanceKM = miles_selection ? miles_selection.value : 30 ;
+
   pzstrloc_set_loc([ parseFloat(selected_option.getAttribute("data-lat")), parseFloat(selected_option.getAttribute("data-lon")) ], 9, selected_option.innerText);
-  pzstrloc_set_miles([ parseFloat(selected_option.getAttribute("data-lat")), parseFloat(selected_option.getAttribute("data-lon")) ], miles_selection.value);
+  pzstrloc_set_miles([ parseFloat(selected_option.getAttribute("data-lat")), parseFloat(selected_option.getAttribute("data-lon")) ], distanceKM );
   search_results.innerHTML = '';
 });
 
@@ -169,7 +311,6 @@ function pzstrloc_set_loc(coords, zoom, label) {
 function pzstrloc_set_miles(coords, km) {
   var onRadiusLoc = [];
   var theRadius = km * 1000;  //1000 meters in a km 
-
   allMarkers.eachLayer(function(layer) {
     lat_lon = layer.getLatLng();
 
@@ -199,6 +340,9 @@ function pzstrloc_set_miles(coords, km) {
   }).addTo(map);
 
   map.fitBounds(theCircle.getBounds());
+
+  // Display Newarby Stores
+  // displayNearByStoreDistance(storesData, coords[0], coords[1], km);
 }
 
 function pzstrloc_data_format(data) {
@@ -206,7 +350,6 @@ function pzstrloc_data_format(data) {
     "type": "FeatureCollection",
     "features": []
   });
-
   Object.entries(data).forEach(([key, value]) => {
 
     if ( !value['lat'] || !value['lng'] ) { return; }
@@ -214,6 +357,10 @@ function pzstrloc_data_format(data) {
     const timeSet = value['time'];
 
     let template = ` <div>`;
+
+    if ( value['img_url'] ) {
+      template += `<img src="${value['img_url']}" alt="${value['title']}" style="margin-bottom:12px;" />`;
+    }
 
     if ( value['title'] ) {
       template += `<a class="pzstrloc-link" href="${value['link']}"><span class="dashicons dashicons-store"></span> ${value['title']}</a></br>`;
@@ -225,8 +372,9 @@ function pzstrloc_data_format(data) {
       template += `<span class="dashicons dashicons-phone"></span> <a class="pzstrloc-phone-link" href="tel:${value['phone']}">${value['phone']}</a></br>`;
     }
     if ( value['website'] ) {
-      template += `<span class="dashicons dashicons-admin-site"></span> ${value['website']}</br>`;
+      template += `<a href="https://${value['website']}" target="_blank" class="pzstrloc-website"><span class="dashicons dashicons-admin-site"></span> ${value['website']}</a>`;
     }
+
     // for (const [key, value] of Object.entries(timeSet)) {
     //   if( !value || !value.length ){
     //       continue;
@@ -237,6 +385,8 @@ function pzstrloc_data_format(data) {
     //     template += `<span class="dashicons dashicons-clock"></span> ${value['time_start']} - ${value['time_end']}</br>`;
     //   });
     // }
+
+    
     
     template += ` </div>`;
 
@@ -258,3 +408,93 @@ function pzstrloc_data_format(data) {
     formatted_data.features.push(item);
   });
 }
+
+// Map Location list
+const storeListWrapper  = document.getElementById('pzstrloc-store-list-wrapper');
+const storeContainer    = document.getElementById('pzstrloc-store');
+const pagination        = document.getElementById('pzstrloc-store-pagination');
+const searchInput       = document.getElementById('pzstrloc-search-store');
+
+let currentPage = 1;
+const itemsPerPage = 12;
+
+function renderStores(filteredData, page = 1) {
+  storeContainer.innerHTML = '';
+  pagination.innerHTML = '';
+
+  const totalPages = Math.ceil(filteredData.length / itemsPerPage);
+  currentPage = Math.max(1, Math.min(page, totalPages)); // ensure page bounds
+
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const paginatedItems = filteredData.slice(startIndex, startIndex + itemsPerPage);
+
+  paginatedItems.forEach(store => {
+    const storeEl = document.createElement('div');
+    storeEl.classList.add('pzstrloc-storedetails'); 
+
+    let template = '';
+
+    if (store?.img_url) {
+      template += `<img src="${store.img_url}" alt="${store?.title || ''}" style="margin-bottom: 10px;" />`;
+    }
+		
+	template += `<h5 class="pzstrloc-title"><a href="${store?.link || '#'}">${store?.title || 'Untitled Store'}</a></h5>`;
+		
+    if (store?.phone) {
+      template += `<p class="pzstrloc-phone"><span class="dashicons dashicons-phone"></span> <a class="pzstrloc-phone-link" href="tel:${store.phone}">${store.phone}</a></p>`;
+    }
+    if (store?.address) {
+      template += `<p class="pzstrloc-address"><span class="dashicons dashicons-location-alt"></span> ${store.address}</p>`;
+    }
+    if (store?.time) {
+      template += `<p class="pzstrloc-time"><span class="dashicons dashicons-clock"></span> Open now</p>`;
+    }
+    if (store?.website) {
+      template += `<a href="${store.website}" target="_blank" class="pzstrloc-website"><span class="dashicons dashicons-admin-site"></span> ${store.website}</a>`;
+    }
+    if (store?.address) {
+      const encodedAddress = encodeURIComponent(store.address);
+      template += `<p class="pzstrloc-iframe"><iframe src="https://www.google.com/maps?q=${encodedAddress}&output=embed" width="100%" height="155" style="border:0;" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></p>`;
+    }
+
+    storeEl.innerHTML = template;
+    storeContainer.appendChild(storeEl);
+  });
+
+  // --- Pagination ---
+  const createButton = (text, pageNum, isActive = false, isDisabled = false) => {
+    const btn = document.createElement('button');
+    btn.textContent = text;
+    if (isActive) btn.classList.add('active');
+    btn.disabled = isDisabled;
+    btn.addEventListener('click', () => renderStores(filteredData, pageNum));
+    return btn;
+  };
+
+  // Prev Button
+  if (currentPage > 1) {
+    pagination.appendChild(createButton('Prev', currentPage - 1));
+  }
+
+  // Page Numbers
+  for (let i = 1; i <= totalPages; i++) {
+    pagination.appendChild(createButton(i, i, i === currentPage));
+  }
+
+  // Next Button
+  if (currentPage < totalPages) {
+    pagination.appendChild(createButton('Next', currentPage + 1));
+  }
+}
+
+function handleSearch() {
+  const searchTerm = searchInput.value.toLowerCase();
+  const filtered = storesData.filter(store => store.title.toLowerCase().includes(searchTerm));
+  currentPage = 1;
+  renderStores(filtered, currentPage);
+}
+
+searchInput.addEventListener('input', handleSearch);
+
+// Initialize
+renderStores(storesData, currentPage);
