@@ -36,13 +36,13 @@ function pzstrloc_store_post_type() {
 		'label'                 => __( 'Store', 'pz-store-locator' ),
 		'description'           => __( 'List of Stores', 'pz-store-locator' ),
 		'labels'                => $labels,
-		'supports'              => array( 'title'),
+		'supports'              => array( 'title', 'thumbnail'),
 		'hierarchical'          => false,
 		'public'                => true,
 		'show_ui'               => true,
 		'show_in_menu'          => true,
 		'menu_position'         => 5,
-    'menu_icon'             => 'dashicons-location',
+    	'menu_icon'             => 'dashicons-location',
 		'show_in_admin_bar'     => true,
 		'show_in_nav_menus'     => true,
 		'can_export'            => true,
@@ -50,7 +50,7 @@ function pzstrloc_store_post_type() {
 		'exclude_from_search'   => true,
 		'publicly_queryable'    => true,
 		'capability_type'       => 'post',
-    'rewrite'               => array( 'slug' => 'stores' ),
+    	'rewrite'               => array( 'slug' => 'stores' ),
 	);
 	register_post_type( 'pz-stores', $args );
 
@@ -124,6 +124,15 @@ function pzstrloc_save_custom_meta_boxes( $post_id, $post ){
 			continue;
 		}
 		update_post_meta( $post_id, $time_key, (array)$_POST[ $time_key ] );
+
+		// ---- SAVE AVAILABILITY CHECKBOX ----
+		$available_key = $time_slot . '_available';
+		if( !isset( $_POST[ $available_key ] ) ){
+			update_post_meta( $post_id, $available_key, '0' );
+		}else{
+			update_post_meta( $post_id, $available_key, '1' );
+		}
+		
 	}
 }
 add_action('save_post_pz-stores', 'pzstrloc_save_custom_meta_boxes', 10, 2);

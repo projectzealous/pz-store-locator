@@ -29,10 +29,11 @@
   width: 100%;
   margin-bottom: 20px;
 }
-.pzstrloc-input-address {
+.pzstrloc-input-address,
+#pzstrloc-search-store {
   width: 100%;
   outline: 0;
-  padding: 12px 15px !important;
+  padding: 12px 45px 12px 15px !important;
   font-size: 14px;
 }
 .pzstrloc-miles {
@@ -69,11 +70,23 @@
   text-decoration: none;
 }
 /* Group Stores */
+.pzstrloc-website {
+    display: flex;
+    align-items: center;
+    color: #0078A8 !important;
+    gap: 2px;
+    text-decoration: none !important;
+}
+.pzstrloc-website span {
+    vertical-align: middle !important;
+	height: unset !important;
+	color: #334155 !important;
+}
 .pzstrloc-groupstores {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  margin-top: 40px;
+  margin-top: 20px;
   gap: 40px 0;
 }
 .pzstrloc-storedetails p {
@@ -102,7 +115,7 @@
   color: #008000;
   font-weight: 600;
 }
-.pzstrloc-time .dashicons {
+.pzstrloc-time .dashicons{ 
   color: #4b4f58;
 }
 .pzstrloc-search-wrapper {
@@ -112,15 +125,26 @@
 }
 .pzstrloc-main-wrapper {
   width: 100%;
-  margin: 4em 0;
+  margin: 4em ;
   background: #fff;
   padding: 5.34em 6.67em;
 }
-.search-input-wrapper {
+#pzstrloc-store-list-wrapper{
+  margin-top: 28px;
+  padding-top: 28px;
+  border-top: 1px solid #eee;
+}
+.search-input-wrapper,
+#pzstrloc-store-search-wrapper {
   position: relative;
   width: 100%;
 }
-.search-input-wrapper::before {
+#pzstrloc-store-search-wrapper {
+  max-width: 330px;
+  width: 100%;
+}
+.search-input-wrapper::before,
+#pzstrloc-store-search-wrapper::before {
   content: '\f179';
   position: absolute;
   z-index: 2;
@@ -130,6 +154,31 @@
   right: 15px;
   font-family: dashicons;
 }
+
+/* Store List Pagination */
+#pzstrloc-store-pagination {
+    margin-top: 28px;
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 3px; 
+}
+#pzstrloc-store-pagination button {
+  padding: 6px 12px;
+  border: 1px solid #023155;
+  background-color: #005191;
+  cursor: pointer;
+  border-radius: 4px;
+}
+#pzstrloc-store-pagination button.active {
+    background-color: #c1c1c1;
+    border-color: #c1c1c1;
+    color: #005191;
+    font-weight: bold;
+    cursor: default;
+}
+/* END: Store List Pagination */
+
 .search-input-wrapper.searching::before {
   content: none;
 }

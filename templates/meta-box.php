@@ -17,7 +17,7 @@
     <p><?php echo esc_html('Note: Drag the marker for the exact Store location', 'pz-store-locator'); ?></p>
 </div>
 <div class="container">
-    <div class="row"> 
+    <div class="row">   
         <div class="col-md-6 mb-2">
             <div class="form-group">
                 <label for="pzstrloc_phone"><?php echo esc_html('Phone No.', 'pz-store-locator'); ?></label>
