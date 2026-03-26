@@ -14,7 +14,7 @@ function pzstrloc_get_stores($state = null){
       );
     }
 
-    return $wpdb->get_results( "SELECT ID, post_title as title FROM {$wpdb->posts} WHERE post_type LIKE 'pz-stores' AND post_status LIKE 'publish' ORDER BY p.post_title ASC", ARRAY_A );
+    return $wpdb->get_results( "SELECT ID, post_title as title FROM {$wpdb->posts} WHERE post_type LIKE 'pz-stores' AND post_status LIKE 'publish' ORDER BY post_title ASC", ARRAY_A );
 }
 
 function pzstrloc_store_timing(){
