@@ -102,6 +102,73 @@ function getNearbyStores(stores, centerLat, centerLng, maxDistanceKm) {
     .sort((a, b) => a.distance - b.distance);
 }
 
+function pzstrloc_get_au_now() {
+  const dayMap = {
+    Sun: 'sun', Mon: 'mon', Tue: 'tue', Wed: 'wed',
+    Thu: 'thu', Fri: 'fri', Sat: 'sat',
+  };
+
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Australia/Sydney',
+    weekday: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(new Date());
+
+  let weekday = '';
+  let hour = 0;
+  let minute = 0;
+
+  parts.forEach(part => {
+    if (part.type === 'weekday') weekday = part.value;
+    if (part.type === 'hour') hour = parseInt(part.value, 10);
+    if (part.type === 'minute') minute = parseInt(part.value, 10);
+  });
+
+  return {
+    day: dayMap[weekday],
+    minutes: hour * 60 + minute,
+  };
+}
+
+function pzstrloc_parse_time_to_minutes(timeStr) {
+  if (!timeStr) return null;
+
+  const match = timeStr.trim().match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+  if (!match) return null;
+
+  let hours = parseInt(match[1], 10);
+  const minutes = parseInt(match[2], 10);
+  const meridiem = match[3].toUpperCase();
+
+  if (meridiem === 'PM' && hours !== 12) hours += 12;
+  if (meridiem === 'AM' && hours === 12) hours = 0;
+
+  return hours * 60 + minutes;
+}
+
+// Checks the store's schedule against the current time in Australia (not the visitor's local/browser time).
+function pzstrloc_is_store_open(storeTime) {
+  if (!storeTime) return false;
+
+  const { day, minutes: nowMinutes } = pzstrloc_get_au_now();
+  const daySchedule = storeTime[day];
+
+  if (!daySchedule || String(daySchedule.available) === '1') {
+    return false;
+  }
+
+  const slots = Array.isArray(daySchedule.slots) ? daySchedule.slots : [];
+
+  return slots.some(slot => {
+    const start = pzstrloc_parse_time_to_minutes(slot?.time_start);
+    const end = pzstrloc_parse_time_to_minutes(slot?.time_end);
+    if (start === null || end === null) return false;
+    return nowMinutes >= start && nowMinutes <= end;
+  });
+}
+
 function displayNearByStoreDistance(stores, centerLat, centerLng, maxDistanceKm) {
   const nearbyStores = getNearbyStores(stores, centerLat, centerLng, maxDistanceKm);
   const mapWrapper = document.getElementById('pzstrloc-map-wrapper');
@@ -150,7 +217,10 @@ function displayNearByStoreDistance(stores, centerLat, centerLng, maxDistanceKm)
       }
 
       if (store?.time) {
-        template += `<p class="pzstrloc-time"><span class="dashicons dashicons-clock"></span> Open now</p>`;
+        const isOpen = pzstrloc_is_store_open(store.time);
+        const openStatus = isOpen ? 'Open now' : 'Closed now';
+        const statusClass = isOpen ? 'pzstrloc-open' : 'pzstrloc-closed';
+        template += `<p class="pzstrloc-time ${statusClass}"><span class="dashicons dashicons-clock"></span> ${openStatus}</p>`;
       }
 
       if (store?.website) {
@@ -447,7 +517,10 @@ function renderStores(filteredData, page = 1) {
       template += `<p class="pzstrloc-address"><span class="dashicons dashicons-location-alt"></span> ${store.address}</p>`;
     }
     if (store?.time) {
-      template += `<p class="pzstrloc-time"><span class="dashicons dashicons-clock"></span> Open now</p>`;
+      const isOpen = pzstrloc_is_store_open(store.time);
+      const openStatus = isOpen ? 'Open now' : 'Closed now';
+      const statusClass = isOpen ? 'pzstrloc-open' : 'pzstrloc-closed';
+      template += `<p class="pzstrloc-time ${statusClass}"><span class="dashicons dashicons-clock"></span> ${openStatus}</p>`;
     }
     if (store?.website) {
       template += `<a href="${store.website}" target="_blank" class="pzstrloc-website"><span class="dashicons dashicons-admin-site"></span> ${store.website}</a>`;
