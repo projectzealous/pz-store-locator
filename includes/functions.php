@@ -65,7 +65,10 @@ function pzstrloc_get_stores_data( $excl_no_geo = true, $state = null ){
 
             $time_schedule  = [];
             foreach ( $store_time_slot as $key => $value ) {
-                $time_schedule[$key] = get_post_meta( $store['ID'], $key.'_time', true );
+                $time_schedule[$key] = array(
+                    'available' => get_post_meta( $store['ID'], $key.'_available', true ),
+                    'slots'     => get_post_meta( $store['ID'], $key.'_time', true ),
+                );
             }
 
             $address = array(

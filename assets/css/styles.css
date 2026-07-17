@@ -112,10 +112,15 @@
   color: #005191 !important;
 }
 .pzstrloc-time {
-  color: #008000;
   font-weight: 600;
 }
-.pzstrloc-time .dashicons{ 
+.pzstrloc-time.pzstrloc-open {
+  color: #008000;
+}
+.pzstrloc-time.pzstrloc-closed {
+  color: #d63638;
+}
+.pzstrloc-time .dashicons{
   color: #4b4f58;
 }
 .pzstrloc-search-wrapper {
