@@ -266,6 +266,8 @@ search.addEventListener('keyup', () => {
 
   if (search.value) {
     typingTimer = setTimeout(doneTyping, 1500);
+  } else {
+    search_results.innerHTML = '';
   }
 });
 
