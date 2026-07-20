@@ -54,7 +54,7 @@ function pzstrloc_get_stores_data( $excl_no_geo = true, $state = null ){
     $store_time_slot    = pzstrloc_store_timing();
 
     if( !empty( $stores ) ){
-        $data = array_filter( array_map( function( $store ) use($store_time_slot, $excl_no_geo ){
+        $data = array_values( array_filter( array_map( function( $store ) use($store_time_slot, $excl_no_geo ){
             $lat            = get_post_meta( $store['ID'], 'pzstrloc_lat', true );
             $lng            = get_post_meta( $store['ID'], 'pzstrloc_lng', true );
             $img_url        = get_the_post_thumbnail_url( $store['ID'], 'full' ); 
@@ -89,7 +89,7 @@ function pzstrloc_get_stores_data( $excl_no_geo = true, $state = null ){
             $store['website']   = get_post_meta( $store['ID'], 'pzstrloc_website', true );
             $store['img_url']   = $img_url;
             return $store;
-        }, $stores ) );
+        }, $stores ) ) );
     }
     return $data;
 }
