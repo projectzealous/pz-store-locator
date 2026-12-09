@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name: PZ Store Locator
- * Plugin URI: https://www.projectzealous.com/
+ * Plugin URI: https://github.com/projectzealous/pz-store-locator
  * Description: Add a customizable PZ Store Locator to your WordPress site effortlessly. Help visitors find your nearest locations with ease using interactive maps, search filters, and geolocation. Customize the design to match your site's style, manage locations easily, and offer step-by-step directions. Make it user-friendly, responsive, and SEO-friendly. Perfect for any business with multiple locations. Shortcode [pz-multiple-location]
  * Version: 1.0.5
  * Author: Project Zealous
