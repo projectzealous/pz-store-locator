@@ -1,3 +1,4 @@
+<?php defined( 'ABSPATH' ) || exit; ?>
 <div id="pzstrloc-store-list-wrapper">
   <div id="pzstrloc-store-search-wrapper" >
     <input type="text" id="pzstrloc-search-store" placeholder="Enter store name" aria-label="Enter store name">

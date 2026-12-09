@@ -2,19 +2,49 @@
 defined( 'ABSPATH' ) || exit;
 
 // Function helper
-function pzstrloc_get_stores($state = null){
-    global $wpdb;
-    
-    if( !empty($state) ){
-      return 
-      $wpdb->get_results(
-        "SELECT p.ID, p.post_title AS title FROM {$wpdb->posts} p INNER JOIN {$wpdb->postmeta} AS pm 
-        ON pm.post_id  = p.ID WHERE pm.meta_value = '{$state}' 
-        AND p.post_type LIKE 'pz-stores' AND p.post_status LIKE 'publish' ORDER BY p.post_title ASC", ARRAY_A
-      );
+function pzstrloc_get_stores( $state = null ) {
+    $args = array(
+        'post_type'      => 'pz-stores',
+        'post_status'    => 'publish',
+        'posts_per_page' => -1,
+        'orderby'        => 'title',
+        'order'          => 'ASC',
+        'no_found_rows'  => true,
+    );
+
+    if ( ! empty( $state ) ) {
+        $args['meta_key']   = 'pzstrloc_state'; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+        $args['meta_value'] = $state; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
     }
 
-    return $wpdb->get_results( "SELECT ID, post_title as title FROM {$wpdb->posts} WHERE post_type LIKE 'pz-stores' AND post_status LIKE 'publish' ORDER BY p.post_title ASC", ARRAY_A );
+    return array_map(
+        function ( $post ) {
+            return array(
+                'ID'    => $post->ID,
+                'title' => $post->post_title,
+            );
+        },
+        get_posts( $args )
+    );
+}
+
+/**
+ * Meta query clauses requiring a store to have coordinates.
+ */
+function pzstrloc_has_geo_meta_query() {
+    return array(
+        'relation' => 'AND',
+        array(
+            'key'     => 'pzstrloc_lat',
+            'value'   => '',
+            'compare' => '!=',
+        ),
+        array(
+            'key'     => 'pzstrloc_lng',
+            'value'   => '',
+            'compare' => '!=',
+        ),
+    );
 }
 
 function pzstrloc_store_timing(){
@@ -95,96 +125,112 @@ function pzstrloc_get_stores_data( $excl_no_geo = true, $state = null ){
 }
 
 function pzstrloc_search_stores( $address ) {
-  global $wpdb;
-
   if ( empty( trim( $address ) ) ) {
       return null;
   }
 
-  $search_parts = explode( ' ', $address ); // break into words
+  // Break into words, remove commas and empty values.
+  $search_terms = array_filter(
+      array_map(
+          function ( $part ) {
+              return trim( str_replace( ',', '', $part ) );
+          },
+          explode( ' ', $address )
+      )
+  );
 
-  // Remove commas and trim each word
-  $cleanParts = array_map( function( $part ) {
-      return trim( str_replace( ',', '', $part ) );
-  }, $search_parts );
-
-  // Optional: Remove empty values
-  $search_terms = array_filter( $cleanParts );
-
-  $like_clauses = [];
-  $params       = [];
-
-  foreach ( $search_terms as $term ) {
-      $like = '%' . $wpdb->esc_like( $term ) . '%';
-      $like_clauses[] = "(pm_street.meta_value LIKE %s OR pm_city.meta_value LIKE %s OR pm_state.meta_value LIKE %s OR pm_zipcode.meta_value LIKE %s)";
-      $params[] = $like;
-      $params[] = $like;
-      $params[] = $like;
-      $params[] = $like;
+  if ( empty( $search_terms ) ) {
+      return null;
   }
 
-  $sql = "
-      SELECT DISTINCT p.ID AS place_id, p.post_title AS store_name,
-          -- Concatenate all address components into one field 'label'
-          CONCAT(
-              IFNULL(pm_street.meta_value, ''),
-              ', ',
-              IFNULL(pm_city.meta_value, ''),
-              ', ',
-              IFNULL(pm_state.meta_value, ''),
-              ', ',
-              IFNULL(pm_zipcode.meta_value, '')
-          ) AS label,
-          -- Get the latitude and longitude
-          lat.meta_value AS y,
-          lng.meta_value AS x
-      FROM {$wpdb->posts} AS p
-      LEFT JOIN {$wpdb->postmeta} AS pm_street ON pm_street.post_id = p.ID AND pm_street.meta_key = 'pzstrloc_street'
-      LEFT JOIN {$wpdb->postmeta} AS pm_city ON pm_city.post_id = p.ID AND pm_city.meta_key = 'pzstrloc_city'
-      LEFT JOIN {$wpdb->postmeta} AS pm_state ON pm_state.post_id = p.ID AND pm_state.meta_key = 'pzstrloc_state'
-      LEFT JOIN {$wpdb->postmeta} AS pm_zipcode ON pm_zipcode.post_id = p.ID AND pm_zipcode.meta_key = 'pzstrloc_zipcode'
-      LEFT JOIN {$wpdb->postmeta} AS lat ON lat.post_id = p.ID AND lat.meta_key = 'pzstrloc_lat'
-      LEFT JOIN {$wpdb->postmeta} AS lng ON lng.post_id = p.ID AND lng.meta_key = 'pzstrloc_lng'
-      WHERE p.post_type = 'pz-stores'
-        AND p.post_status = 'publish'
-        AND (" . implode( ' OR ', $like_clauses ) . ")
-        AND lat.meta_value IS NOT NULL
-        AND lat.meta_value != ''
-        AND lng.meta_value IS NOT NULL
-        AND lng.meta_value != ''
-      GROUP BY p.ID 
-      ORDER BY label ASC
-  ";
+  // Match any search word against any address field (case-insensitive).
+  $pattern       = implode( '|', array_map( 'preg_quote', $search_terms ) );
+  $address_query = array( 'relation' => 'OR' );
+  foreach ( array( 'pzstrloc_street', 'pzstrloc_city', 'pzstrloc_state', 'pzstrloc_zipcode' ) as $field ) {
+      $address_query[] = array(
+          'key'     => $field,
+          'value'   => $pattern,
+          'compare' => 'REGEXP',
+      );
+  }
 
-  return $wpdb->get_results( $wpdb->prepare( $sql, ...$params ) );
+  $posts = get_posts(
+      array(
+          'post_type'      => 'pz-stores',
+          'post_status'    => 'publish',
+          'posts_per_page' => -1,
+          'no_found_rows'  => true,
+          'meta_query'     => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
+              'relation' => 'AND',
+              pzstrloc_has_geo_meta_query(),
+              $address_query,
+          ),
+      )
+  );
+
+  $results = array_map(
+      function ( $post ) {
+          return (object) array(
+              'place_id'   => $post->ID,
+              'store_name' => $post->post_title,
+              'label'      => implode(
+                  ', ',
+                  array(
+                      get_post_meta( $post->ID, 'pzstrloc_street', true ),
+                      get_post_meta( $post->ID, 'pzstrloc_city', true ),
+                      get_post_meta( $post->ID, 'pzstrloc_state', true ),
+                      get_post_meta( $post->ID, 'pzstrloc_zipcode', true ),
+                  )
+              ),
+              'y'          => get_post_meta( $post->ID, 'pzstrloc_lat', true ),
+              'x'          => get_post_meta( $post->ID, 'pzstrloc_lng', true ),
+          );
+      },
+      $posts
+  );
+
+  usort(
+      $results,
+      function ( $a, $b ) {
+          return strcasecmp( $a->label, $b->label );
+      }
+  );
+
+  return $results;
 }
 
 function pzstrloc_search_stores_by_name( $store_name ) {
-  global $wpdb;
+  $store_name = sanitize_text_field( $store_name );
 
   if ( empty( trim( $store_name ) ) ) {
       return null;
   }
 
-  $sql = "
-      SELECT DISTINCT p.ID AS place_id, p.post_title AS label,
-          lat.meta_value AS y,
-          lng.meta_value AS x
-      FROM {$wpdb->posts} AS p
-      LEFT JOIN {$wpdb->postmeta} AS lat ON lat.post_id = p.ID AND lat.meta_key = 'pzstrloc_lat'
-      LEFT JOIN {$wpdb->postmeta} AS lng ON lng.post_id = p.ID AND lng.meta_key = 'pzstrloc_lng'
-      WHERE p.post_type = 'pz-stores' 
-        AND p.post_title LIKE %s
-        AND p.post_status = 'publish'
-        AND lat.meta_value IS NOT NULL
-        AND lat.meta_value != ''
-        AND lng.meta_value IS NOT NULL
-        AND lng.meta_value != ''
-      GROUP BY p.ID 
-      ORDER BY label ASC
-  ";
+  $posts = get_posts(
+      array(
+          'post_type'      => 'pz-stores',
+          'post_status'    => 'publish',
+          'posts_per_page' => -1,
+          'no_found_rows'  => true,
+          's'              => $store_name,
+          'search_columns' => array( 'post_title' ),
+          'orderby'        => 'title',
+          'order'          => 'ASC',
+          'meta_query'     => pzstrloc_has_geo_meta_query(), // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
+      )
+  );
 
-  return $wpdb->get_results( $wpdb->prepare( $sql, '%'.sanitize_text_field( $store_name ).'%' ) );
+  return array_map(
+      function ( $post ) {
+          return (object) array(
+              'place_id' => $post->ID,
+              'label'    => $post->post_title,
+              'y'        => get_post_meta( $post->ID, 'pzstrloc_lat', true ),
+              'x'        => get_post_meta( $post->ID, 'pzstrloc_lng', true ),
+          );
+      },
+      $posts
+  );
 }
 
 function pzstrloc_shortcode_callback( $atts ){

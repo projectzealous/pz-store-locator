@@ -1,6 +1,7 @@
-<?php 
+<?php
+defined( 'ABSPATH' ) || exit;
   get_header();
-  $store = pzstrloc_current_store(get_the_ID());
+  $pzstrloc_store = pzstrloc_current_store(get_the_ID());
 ?>
 <main class="pzstrloc-single-main">
   <div class="pzstrloc-single-wrapper">
@@ -16,9 +17,9 @@
     <div class="pzstrloc-states">
       <?php 
         if(!empty(pzstrloc_get_settings())):
-          foreach( pzstrloc_get_settings() as $key => $val ):
+          foreach( pzstrloc_get_settings() as $pzstrloc_key => $pzstrloc_val ):
             ?>
-              <a href="<?php echo $val['url'];?>"><?php echo $val['name']; ?></a>
+              <a href="<?php echo esc_url( $pzstrloc_val['url'] ); ?>"><?php echo esc_html( $pzstrloc_val['name'] ); ?></a>
             <?php
           endforeach;
         endif;
@@ -27,33 +28,33 @@
   </div>
   <div id="pzstrloc-store" class="pzstrloc-store-wrapper">
     <div class="pzstrloc-store-details">
-      <?php if(!empty($store[0]['img_url'])): ?>
-        <img src="<?php echo esc_url( $store[0]['img_url'] ); ?>" alt="<?php echo esc_attr( $store[0]['title'] ); ?>" style="margin-bottom: 10px;" />
+      <?php if(!empty($pzstrloc_store[0]['img_url'])): ?>
+        <img src="<?php echo esc_url( $pzstrloc_store[0]['img_url'] ); ?>" alt="<?php echo esc_attr( $pzstrloc_store[0]['title'] ); ?>" style="margin-bottom: 10px;" />
       <?php endif; ?>
-      <h3><?php echo esc_html($store[0]['title']); ?></h3>
-      <?php if(!empty($store[0]['address'])): ?>
-        <p class="pzstrloc-detail address"><?php echo esc_html($store[0]['address']); ?></p>
+      <h3><?php echo esc_html($pzstrloc_store[0]['title']); ?></h3>
+      <?php if(!empty($pzstrloc_store[0]['address'])): ?>
+        <p class="pzstrloc-detail address"><?php echo esc_html($pzstrloc_store[0]['address']); ?></p>
       <?php endif; ?>
-      <?php if(!empty($store[0]['phone'])): ?>
-        <p class="pzstrloc-detail phone">Phone: <a href="tel:<?php echo esc_html($store[0]['phone']); ?>"><?php echo esc_html($store[0]['phone']); ?></a></p>
+      <?php if(!empty($pzstrloc_store[0]['phone'])): ?>
+        <p class="pzstrloc-detail phone">Phone: <a href="<?php echo esc_url( 'tel:' . $pzstrloc_store[0]['phone'] ); ?>"><?php echo esc_html($pzstrloc_store[0]['phone']); ?></a></p>
       <?php endif; ?>
-      <?php if(!empty($store[0]['email'])): ?>
-        <p class="pzstrloc-detail email">Email: <a href="mailto:<?php echo esc_html($store[0]['email']); ?>"><?php echo esc_html($store[0]['email']); ?></a></p>
+      <?php if(!empty($pzstrloc_store[0]['email'])): ?>
+        <p class="pzstrloc-detail email">Email: <a href="<?php echo esc_url( 'mailto:' . $pzstrloc_store[0]['email'] ); ?>"><?php echo esc_html($pzstrloc_store[0]['email']); ?></a></p>
       <?php endif; ?>
-      <a class="get-directions" target="_blank" href='https://www.google.com/maps/?&amp;q="<?php echo urlencode($store[0]['address']); ?>"'>Get Directions Here</a>
-      <?php if(!empty($store[0]['time'])): ?>
+      <a class="get-directions" target="_blank" href="<?php echo esc_url( 'https://www.google.com/maps/?q=' . rawurlencode( '"' . $pzstrloc_store[0]['address'] . '"' ) ); ?>">Get Directions Here</a>
+      <?php if(!empty($pzstrloc_store[0]['time'])): ?>
         <div class="pzstrloc-store-hours">
           <h3>Store Hours</h3>
-          <?php foreach($store[0]['time'] as $key => $val): 
-            $available = get_post_meta( get_the_ID(), $key.'_available', true ) ? 'Closed' : 'Open';
+          <?php foreach($pzstrloc_store[0]['time'] as $pzstrloc_key => $pzstrloc_val): 
+            $pzstrloc_available = get_post_meta( get_the_ID(), $pzstrloc_key.'_available', true ) ? 'Closed' : 'Open';
             ?>
             <div class="pzstrloc-hours-wrapper">
-              <span class="pzstrloc-day"><?php echo pzstrloc_store_timing()[$key] .': '; ?></span>
+              <span class="pzstrloc-day"><?php echo esc_html( pzstrloc_store_timing()[ $pzstrloc_key ] . ': ' ); ?></span>
               <span class="pzstrloc-hour">
-                <?php if($available == 'Closed') : ?>
+                <?php if($pzstrloc_available == 'Closed') : ?>
                   Closed
                 <?php else: ?>
-                  <?php echo $val[0]['time_start'] .' - '. $val[0]['time_end']; ?></span>
+                  <?php echo esc_html( $pzstrloc_val[0]['time_start'] . ' - ' . $pzstrloc_val[0]['time_end'] ); ?></span>
                 <?php endif; ?>
             </div>
           <?php endforeach; ?>
@@ -61,25 +62,11 @@
       <?php endif; ?>
     </div>
     <div id="pzstrloc-map" style="width:100%;height:520px;">
-      <p class="loading-image"><?php echo esc_html('Loading...','pz-store-locator'); ?></p>
+      <p class="loading-image"><?php echo esc_html__('Loading...','pz-store-locator'); ?></p>
     </div>
   </div>
 </main>
-<script src="<?php echo esc_url( PZSTRLOC_URL.'assets/js/leaflet.js' ); ?>"></script>
-<script src="<?php echo esc_url( PZSTRLOC_URL.'assets/js/geosearch.js' ); ?>"></script>
-<script>
-  const timeMap       = <?php echo wp_json_encode( pzstrloc_store_timing() ); ?>;
-  const storesData    = <?php echo wp_json_encode( $store ); ?>;
-  const ajaxURL       = "<?php echo admin_url( 'admin-ajax.php' ); ?>";
-  const security      = "<?php echo wp_create_nonce( 'catsy-ajax-nonce' ); ?>";
-  const mapIcon       = L.icon({
-    iconUrl: "<?php echo esc_url( PZSTRLOC_URL.'assets/images/ais-marker.png' ); ?>"
-  });
-  const defaultIcon   = L.icon({
-    iconUrl: "<?php echo esc_url( PZSTRLOC_URL.'assets/images/marker.png' ); ?>"
-  });
-</script>
-<script src="<?php echo esc_url( PZSTRLOC_URL.'assets/js/map-scripts.js' ); ?>"></script>
+<?php pzstrloc_enqueue_map_scripts( $pzstrloc_store ); ?>
 <?php
   get_footer();
 ?>

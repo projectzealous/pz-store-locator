@@ -1,16 +1,15 @@
 <?php
 /**
  * Plugin Name: PZ Store Locator
- * Plugin URI: https://proj-z.com/
+ * Plugin URI: https://www.projectzealous.com/
  * Description: Add a customizable PZ Store Locator to your WordPress site effortlessly. Help visitors find your nearest locations with ease using interactive maps, search filters, and geolocation. Customize the design to match your site's style, manage locations easily, and offer step-by-step directions. Make it user-friendly, responsive, and SEO-friendly. Perfect for any business with multiple locations. Shortcode [pz-multiple-location]
  * Version: 1.0.5
- * Author: <a href="https://proj-z.com/">Project Zealous</a>
- * Requires at least: 6.1
- * Tested up to: 6.2
+ * Author: Project Zealous
+ * Author URI: https://www.projectzealous.com/
+ * Requires at least: 6.3
  * Text Domain: pz-store-locator
- * License:      GPL2
- * License URI:  https://www.gnu.org/licenses/gpl-2.0.html
- * Domain Path: /languages/
+ * License: GPLv2 or later
+ * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  */
 
  /*
@@ -30,10 +29,7 @@ along with PZ Store Locator. If not, see <http://www.gnu.org/licenses/>.
 
 
 // Make sure we don't expose any info if called directly
-if ( !function_exists( 'add_action' ) ) {
-	echo 'Hi there!  I\'m just a plugin, not much I can do when called directly.';
-	exit;
-}
+defined( 'ABSPATH' ) || exit;
 
 define( 'PZSTRLOC_FILE', __FILE__ );
 define( 'PZSTRLOC_URL', plugin_dir_url( PZSTRLOC_FILE ) );

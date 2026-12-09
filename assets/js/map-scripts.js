@@ -1,3 +1,24 @@
+// Escape a value for safe use in HTML text and attributes.
+function pzstrloc_esc(value) {
+  return String(value ?? '').replace(/[&<>"'`]/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '`': '&#96;' }[c];
+  });
+}
+
+// Escape a URL for an href/src, allowing only safe protocols.
+function pzstrloc_esc_url(value) {
+  const url = String(value ?? '').trim();
+  if (!url) { return '#'; }
+  if (/^[a-z][a-z0-9+.-]*:/i.test(url) && !/^(https?|mailto|tel):/i.test(url)) { return '#'; }
+  return pzstrloc_esc(url);
+}
+
+// Website URL: add https:// when no protocol was entered.
+function pzstrloc_esc_website(value) {
+  const url = String(value ?? '').trim();
+  return pzstrloc_esc_url(/^[a-z][a-z0-9+.-]*:/i.test(url) || url.startsWith('//') ? url : 'https://' + url);
+}
+
 const providerOSM     = new GeoSearch.OpenStreetMapProvider({ params: { countrycodes: 'au' } });  
 var map = null;
 var current_location = null;
@@ -203,17 +224,17 @@ function displayNearByStoreDistance(stores, centerLat, centerLng, maxDistanceKm)
         <div class="pzstrloc-storedetails">`;
 
       if (store?.img_url) {
-        template += `<img src="${store.img_url}" alt="${store?.title || ''}" style="margin-bottom: 10px;" />`;
+        template += `<img src="${pzstrloc_esc_url(store.img_url)}" alt="${pzstrloc_esc(store?.title || '')}" style="margin-bottom: 10px;" />`;
       }
 		  
-	  template += `<h5 class="pzstrloc-title"><a href="${store?.link || '#'}">${store?.title || 'Untitled Store'}</a></h5>`;
+	  template += `<h5 class="pzstrloc-title"><a href="${pzstrloc_esc_url(store?.link || '#')}">${pzstrloc_esc(store?.title || 'Untitled Store')}</a></h5>`;
 
       if (store?.phone) {
-        template += `<p class="pzstrloc-phone"><span class="dashicons dashicons-phone"></span> <a class="pzstrloc-phone-link" href="tel:${store.phone}">${store.phone}</a></p>`;
+        template += `<p class="pzstrloc-phone"><span class="dashicons dashicons-phone"></span> <a class="pzstrloc-phone-link" href="${pzstrloc_esc_url('tel:' + store.phone)}">${pzstrloc_esc(store.phone)}</a></p>`;
       }
 
       if (store?.address) {
-        template += `<p class="pzstrloc-address"><span class="dashicons dashicons-location-alt"></span> ${store.address}</p>`;
+        template += `<p class="pzstrloc-address"><span class="dashicons dashicons-location-alt"></span> ${pzstrloc_esc(store.address)}</p>`;
       }
 
       if (store?.time) {
@@ -224,7 +245,7 @@ function displayNearByStoreDistance(stores, centerLat, centerLng, maxDistanceKm)
       }
 
       if (store?.website) {
-        template += `<a href="${store.website}" target="_blank" class="pzstrloc-website"><span class="dashicons dashicons-admin-site"></span> ${store.website}</a>`;
+        template += `<a href="${pzstrloc_esc_website(store.website)}" target="_blank" rel="noopener noreferrer" class="pzstrloc-website"><span class="dashicons dashicons-admin-site"></span> ${pzstrloc_esc(store.website)}</a>`;
       }
 
       if (store?.address) {
@@ -279,7 +300,7 @@ async function searchSiteStore(address = '') {
         'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
       },
       body: new URLSearchParams({
-        action: 'search_site_store',
+        action: 'pzstrloc_search_site_store',
         nonce: security,
         address: address
       })
@@ -312,8 +333,10 @@ async function doneTyping () {
     results.forEach(function(item, index) {
       const placeID = item?.raw ? item['raw']['place_id'] : item?.place_id ;
 
-      search_results.innerHTML += `<div class="search-option search-${placeID}">${item['label']}</div>`;
-      var option = document.querySelector(`.search-${placeID}`);
+      var option = document.createElement('div');
+      option.className = 'search-option search-' + String(placeID).replace(/[^A-Za-z0-9_-]/g, '');
+      option.textContent = item['label'];
+      search_results.appendChild(option);
       option.setAttribute("data-lat", item['y']);
       option.setAttribute("data-lon", item['x']);
     });
@@ -342,6 +365,7 @@ search_results.addEventListener("click", (event) => {
   }
 
   search.value = selected_option.innerText;
+  pzstrloc_toggle_clear(search);
 
   current_location = {
     'lat': parseFloat(selected_option.getAttribute("data-lat")),
@@ -376,7 +400,7 @@ function pzstrloc_set_loc(coords, zoom, label) {
   
   map.flyTo(coords, zoom);
   theMarker = L.marker( coords, { icon: defaultIcon } )
-  .bindPopup(label)
+  .bindPopup(pzstrloc_esc(label))
   .addTo(map);
 }
 
@@ -431,20 +455,20 @@ function pzstrloc_data_format(data) {
     let template = ` <div>`;
 
     if ( value['img_url'] ) {
-      template += `<img src="${value['img_url']}" alt="${value['title']}" style="margin-bottom:12px;" />`;
+      template += `<img src="${pzstrloc_esc_url(value['img_url'])}" alt="${pzstrloc_esc(value['title'])}" style="margin-bottom:12px;" />`;
     }
 
     if ( value['title'] ) {
-      template += `<a class="pzstrloc-link" href="${value['link']}"><span class="dashicons dashicons-store"></span> ${value['title']}</a></br>`;
+      template += `<a class="pzstrloc-link" href="${pzstrloc_esc_url(value['link'])}"><span class="dashicons dashicons-store"></span> ${pzstrloc_esc(value['title'])}</a></br>`;
     }
     if ( value['address'] ) {
-      template += `<span class="dashicons dashicons-location-alt"></span> ${value['address']}</br>`;
+      template += `<span class="dashicons dashicons-location-alt"></span> ${pzstrloc_esc(value['address'])}</br>`;
     }
     if ( value['phone'] ) {
-      template += `<span class="dashicons dashicons-phone"></span> <a class="pzstrloc-phone-link" href="tel:${value['phone']}">${value['phone']}</a></br>`;
+      template += `<span class="dashicons dashicons-phone"></span> <a class="pzstrloc-phone-link" href="${pzstrloc_esc_url('tel:' + value['phone'])}">${pzstrloc_esc(value['phone'])}</a></br>`;
     }
     if ( value['website'] ) {
-      template += `<a href="https://${value['website']}" target="_blank" class="pzstrloc-website"><span class="dashicons dashicons-admin-site"></span> ${value['website']}</a>`;
+      template += `<a href="${pzstrloc_esc_website(value['website'])}" target="_blank" rel="noopener noreferrer" class="pzstrloc-website"><span class="dashicons dashicons-admin-site"></span> ${pzstrloc_esc(value['website'])}</a>`;
     }
 
     // for (const [key, value] of Object.entries(timeSet)) {
@@ -481,6 +505,58 @@ function pzstrloc_data_format(data) {
   });
 }
 
+// Clear ("X") buttons for the search fields
+function pzstrloc_toggle_clear(input) {
+  if (input && input.parentElement) {
+    input.parentElement.classList.toggle('has-value', input.value.length > 0);
+  }
+}
+
+function pzstrloc_add_clear_button(input, onClear) {
+  if (!input || !input.parentElement) { return; }
+
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'pzstrloc-clear';
+  button.setAttribute('aria-label', 'Clear search');
+  input.parentElement.appendChild(button);
+
+  const clear = () => {
+    input.value = '';
+    pzstrloc_toggle_clear(input);
+    onClear();
+    input.focus();
+  };
+
+  button.addEventListener('click', clear);
+  input.addEventListener('input', () => pzstrloc_toggle_clear(input));
+  input.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && input.value) { clear(); }
+  });
+  pzstrloc_toggle_clear(input);
+}
+
+// Address search: clear results and reset the map.
+pzstrloc_add_clear_button(search, function () {
+  clearTimeout(typingTimer);
+  search_results.innerHTML = '';
+  search_results.style.removeProperty('max-height');
+  search_results.style.removeProperty('overflow-y');
+
+  current_location = null;
+  if (theMarker != undefined) { map.removeLayer(theMarker); theMarker = undefined; }
+  if (theCircle != undefined) { map.removeLayer(theCircle); theCircle = undefined; }
+  if (allMarkers && allMarkers.eachLayer) {
+    allMarkers.eachLayer(function (layer) { layer.setOpacity(1); });
+  }
+  map.setView(center_coords, zoom_lvl);
+});
+
+// Store name search: show all stores again.
+pzstrloc_add_clear_button(document.getElementById('pzstrloc-search-store'), function () {
+  handleSearch();
+});
+
 // Map Location list
 const storeListWrapper  = document.getElementById('pzstrloc-store-list-wrapper');
 const storeContainer    = document.getElementById('pzstrloc-store');
@@ -507,16 +583,16 @@ function renderStores(filteredData, page = 1) {
     let template = '';
 
     if (store?.img_url) {
-      template += `<img src="${store.img_url}" alt="${store?.title || ''}" style="margin-bottom: 10px;" />`;
+      template += `<img src="${pzstrloc_esc_url(store.img_url)}" alt="${pzstrloc_esc(store?.title || '')}" style="margin-bottom: 10px;" />`;
     }
 		
-	template += `<h5 class="pzstrloc-title"><a href="${store?.link || '#'}">${store?.title || 'Untitled Store'}</a></h5>`;
+	template += `<h5 class="pzstrloc-title"><a href="${pzstrloc_esc_url(store?.link || '#')}">${pzstrloc_esc(store?.title || 'Untitled Store')}</a></h5>`;
 		
     if (store?.phone) {
-      template += `<p class="pzstrloc-phone"><span class="dashicons dashicons-phone"></span> <a class="pzstrloc-phone-link" href="tel:${store.phone}">${store.phone}</a></p>`;
+      template += `<p class="pzstrloc-phone"><span class="dashicons dashicons-phone"></span> <a class="pzstrloc-phone-link" href="${pzstrloc_esc_url('tel:' + store.phone)}">${pzstrloc_esc(store.phone)}</a></p>`;
     }
     if (store?.address) {
-      template += `<p class="pzstrloc-address"><span class="dashicons dashicons-location-alt"></span> ${store.address}</p>`;
+      template += `<p class="pzstrloc-address"><span class="dashicons dashicons-location-alt"></span> ${pzstrloc_esc(store.address)}</p>`;
     }
     if (store?.time) {
       const isOpen = pzstrloc_is_store_open(store.time);
@@ -525,7 +601,7 @@ function renderStores(filteredData, page = 1) {
       template += `<p class="pzstrloc-time ${statusClass}"><span class="dashicons dashicons-clock"></span> ${openStatus}</p>`;
     }
     if (store?.website) {
-      template += `<a href="${store.website}" target="_blank" class="pzstrloc-website"><span class="dashicons dashicons-admin-site"></span> ${store.website}</a>`;
+      template += `<a href="${pzstrloc_esc_website(store.website)}" target="_blank" rel="noopener noreferrer" class="pzstrloc-website"><span class="dashicons dashicons-admin-site"></span> ${pzstrloc_esc(store.website)}</a>`;
     }
     if (store?.address) {
       const encodedAddress = encodeURIComponent(store.address);

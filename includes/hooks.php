@@ -77,62 +77,63 @@ add_action( 'add_meta_boxes', 'pzstrloc_custom_meta_boxes', 10, 2 );
 // Save meatabox hooke
 function pzstrloc_save_custom_meta_boxes( $post_id, $post ){
 
-	if ( ! isset( $_POST['pzstrloc_nonce_field'] ) 
-    || ! wp_verify_nonce( $_POST['pzstrloc_nonce_field'], 'pzstrloc_action' ) 
+	if ( ! isset( $_POST['pzstrloc_nonce_field'] )
+		|| ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['pzstrloc_nonce_field'] ) ), 'pzstrloc_action' )
 	) {
 		return false;
 	}
 
-    if( isset($_POST['pzstrloc_lat']) ){
-        update_post_meta( $post_id, 'pzstrloc_lat', sanitize_text_field( $_POST['pzstrloc_lat'] ) );
-    }
-    if( isset($_POST['pzstrloc_lng']) ){
-        update_post_meta( $post_id, 'pzstrloc_lng', sanitize_text_field( $_POST['pzstrloc_lng'] ) );
-    }
-    if( isset($_POST['pzstrloc_street']) ){
-        update_post_meta( $post_id, 'pzstrloc_street', sanitize_text_field( $_POST['pzstrloc_street'] ) );
-    }
-	if( isset($_POST['pzstrloc_city']) ){
-        update_post_meta( $post_id, 'pzstrloc_city', sanitize_text_field( $_POST['pzstrloc_city'] ) );
-    }
-	if( isset($_POST['pzstrloc_state']) ){
-        update_post_meta( $post_id, 'pzstrloc_state', sanitize_text_field( $_POST['pzstrloc_state'] ) );
-    }
-	if( isset($_POST['pzstrloc_zipcode']) ){
-        update_post_meta( $post_id, 'pzstrloc_zipcode', sanitize_text_field( $_POST['pzstrloc_zipcode'] ) );
-    }
-	if( isset($_POST['pzstrloc_country']) ){
-        update_post_meta( $post_id, 'pzstrloc_country', sanitize_text_field( $_POST['pzstrloc_country'] ) );
-    }
-    if( isset($_POST['pzstrloc_phone']) ){
-        update_post_meta( $post_id, 'pzstrloc_phone', sanitize_text_field( $_POST['pzstrloc_phone'] ) );
-    }
-	if( isset($_POST['pzstrloc_email']) ){
-        update_post_meta( $post_id, 'pzstrloc_email', sanitize_text_field( $_POST['pzstrloc_email'] ) );
-    }
-    if( isset($_POST['pzstrloc_time']) ){
-        update_post_meta( $post_id, 'pzstrloc_time', sanitize_text_field( $_POST['pzstrloc_time'] ) );
-    }
-    if( isset($_POST['pzstrloc_website']) ){
-        update_post_meta( $post_id, 'pzstrloc_website', sanitize_text_field( $_POST['pzstrloc_website'] ) );
-    }
+	if ( ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) || ! current_user_can( 'edit_post', $post_id ) ) {
+		return false;
+	}
+
+	$text_fields = array(
+		'pzstrloc_lat',
+		'pzstrloc_lng',
+		'pzstrloc_street',
+		'pzstrloc_city',
+		'pzstrloc_state',
+		'pzstrloc_zipcode',
+		'pzstrloc_country',
+		'pzstrloc_phone',
+		'pzstrloc_time',
+	);
+	foreach ( $text_fields as $field ) {
+		if ( isset( $_POST[ $field ] ) ) {
+			update_post_meta( $post_id, $field, sanitize_text_field( wp_unslash( $_POST[ $field ] ) ) );
+		}
+	}
+	if ( isset( $_POST['pzstrloc_email'] ) ) {
+		update_post_meta( $post_id, 'pzstrloc_email', sanitize_email( wp_unslash( $_POST['pzstrloc_email'] ) ) );
+	}
+	if ( isset( $_POST['pzstrloc_website'] ) ) {
+		update_post_meta( $post_id, 'pzstrloc_website', esc_url_raw( wp_unslash( $_POST['pzstrloc_website'] ) ) );
+	}
+
 	// Saving time schedule
 	$store_time = array_keys( pzstrloc_store_timing() );
 	foreach ( $store_time as $time_slot ) {
-		$time_key = $time_slot.'_time';
-		if( !isset( $_POST[ $time_key ] ) ){
+		$time_key = $time_slot . '_time';
+		if ( ! isset( $_POST[ $time_key ] ) || ! is_array( $_POST[ $time_key ] ) ) {
 			continue;
 		}
-		update_post_meta( $post_id, $time_key, (array)$_POST[ $time_key ] );
+
+		$time_slots = array();
+		$posted_slots = map_deep( wp_unslash( $_POST[ $time_key ] ), 'sanitize_text_field' );
+		foreach ( $posted_slots as $slot ) {
+			if ( ! is_array( $slot ) ) {
+				continue;
+			}
+			$time_slots[] = array(
+				'time_start' => isset( $slot['time_start'] ) ? $slot['time_start'] : '',
+				'time_end'   => isset( $slot['time_end'] ) ? $slot['time_end'] : '',
+			);
+		}
+		update_post_meta( $post_id, $time_key, $time_slots );
 
 		// ---- SAVE AVAILABILITY CHECKBOX ----
 		$available_key = $time_slot . '_available';
-		if( !isset( $_POST[ $available_key ] ) ){
-			update_post_meta( $post_id, $available_key, '0' );
-		}else{
-			update_post_meta( $post_id, $available_key, '1' );
-		}
-		
+		update_post_meta( $post_id, $available_key, isset( $_POST[ $available_key ] ) ? '1' : '0' );
 	}
 }
 add_action('save_post_pz-stores', 'pzstrloc_save_custom_meta_boxes', 10, 2);
@@ -140,8 +141,8 @@ add_action('save_post_pz-stores', 'pzstrloc_save_custom_meta_boxes', 10, 2);
 function pzstrloc_set_settings() {
   add_submenu_page(
     'edit.php?post_type=pz-stores',
-    __( 'Store Settings', 'pz-stores' ),
-    __( 'Settings', 'pz-stores' ),
+    __( 'Store Settings', 'pz-store-locator' ),
+    __( 'Settings', 'pz-store-locator' ),
     'manage_options',
     'pz-stores-settings',
     'pzstrloc_settings_page_callback'
@@ -154,7 +155,49 @@ function pzstrloc_settings_page_callback() {
 }
 
 function pzstrloc_register_settings(){
-  register_setting( 'pzstrloc_settings_group', 'pzstrloc_settings' );
+  register_setting(
+    'pzstrloc_settings_group',
+    'pzstrloc_settings',
+    array(
+      'type'              => 'array',
+      'sanitize_callback' => 'pzstrloc_sanitize_settings',
+      'default'           => array(),
+    )
+  );
+}
+
+/**
+ * Sanitize the state links option: a list of array( 'name' => ..., 'url' => ... ).
+ *
+ * @param mixed $input Submitted value.
+ * @return array
+ */
+function pzstrloc_sanitize_settings( $input ) {
+  $sanitized = array();
+
+  if ( ! is_array( $input ) ) {
+    return $sanitized;
+  }
+
+  foreach ( $input as $row ) {
+    if ( ! is_array( $row ) ) {
+      continue;
+    }
+
+    $name = isset( $row['name'] ) ? sanitize_text_field( $row['name'] ) : '';
+    $url  = isset( $row['url'] ) ? esc_url_raw( $row['url'] ) : '';
+
+    if ( '' === $name && '' === $url ) {
+      continue;
+    }
+
+    $sanitized[] = array(
+      'name' => $name,
+      'url'  => $url,
+    );
+  }
+
+  return $sanitized;
 }
 add_action( 'admin_init', 'pzstrloc_register_settings' );
 

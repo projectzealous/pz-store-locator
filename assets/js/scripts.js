@@ -34,3 +34,33 @@ jQuery( document ).ready( function( $ ){
     });
 
 });
+
+// Store hours: hide a day's time slots when it is marked as closed.
+jQuery(document).ready(function($){
+
+    function toggleDayRows(checkbox){
+        var name      = $(checkbox).attr('name'); // monday_available
+        var key       = name.replace('_available',''); // monday
+        var isChecked = $(checkbox).is(':checked');
+
+        // Find all repeater items with same key
+        var $rows = $('[data-key-data="'+key+'"]');
+
+        if(isChecked){
+            $rows.hide();
+        } else {
+            $rows.show();
+        }
+    }
+
+    // On page load (important for saved state)
+    $('.close-checkbox').each(function(){
+        toggleDayRows(this);
+    });
+
+    // On click
+    $(document).on('change', '.close-checkbox', function(){
+        toggleDayRows(this);
+    });
+
+});

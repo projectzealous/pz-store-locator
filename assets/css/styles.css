@@ -26,40 +26,91 @@
 }
 .pzstrloc-inputgroup {
   display: flex;
+  align-items: stretch;
+  gap: 10px;
   width: 100%;
   margin-bottom: 20px;
 }
+.pzstrloc-search-wrapper .search-input-wrapper {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* Text fields: address search and store name search */
 .pzstrloc-input-address,
 #pzstrloc-search-store {
-  width: 100%;
+  display: block;
+  width: 100% !important;
+  height: 48px !important;
+  margin: 0 !important;
+  padding: 0 48px 0 15px !important;
+  box-sizing: border-box;
+  font-size: 15px;
+  line-height: 48px;
+  color: #43454b;
+  background: #fff !important;
+  border: 1px solid #c9ccd1 !important;
+  border-radius: 0;
+  box-shadow: none !important;
   outline: 0;
-  padding: 12px 45px 12px 15px !important;
-  font-size: 14px;
+  transition: border-color .15s ease;
 }
+.pzstrloc-input-address:focus,
+#pzstrloc-search-store:focus {
+  border-color: #005191 !important;
+}
+
+/* Distance dropdown */
 .pzstrloc-miles {
-  margin-left: 10px;
+  flex: 0 0 auto;
+  height: 48px !important;
+  margin: 0 !important;
+  padding: 0 38px 0 15px !important;
+  box-sizing: border-box;
   font-size: 14px !important;
-  width: fit-content;
-  padding: 12px !important;
   font-weight: bold;
+  line-height: 46px;
+  color: #43454b;
+  border: 1px solid #c9ccd1 !important;
+  border-radius: 0;
+  box-shadow: none;
+  cursor: pointer;
   -webkit-appearance: none;
   -moz-appearance: none;
-  background: transparent;
+  appearance: none;
+  background-color: #fff;
   background-image: url("data:image/svg+xml;utf8,<svg fill='black' height='24' viewBox='0 0 24 24' width='24' xmlns='http://www.w3.org/2000/svg'><path d='M7 10l5 5 5-5z'/><path d='M0 0h24v24H0z' fill='none'/></svg>");
   background-repeat: no-repeat;
-  background-position-x: 100%;
-  background-position-y: 50%;
+  background-position: right 8px center;
 }
+.pzstrloc-miles:focus {
+  border-color: #005191 !important;
+  outline: 0;
+}
+
+/* "Use my location" button */
 .pzstrloc-btn {
-  background-color: #005191;
-  padding: 10px 15px !important;
+  flex: 0 0 48px;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background-color: #005191 !important;
+  border: 0 !important;
   border-radius: 0;
   outline: 0;
-  border: 0;
+  box-shadow: none !important;
+}
+.pzstrloc-btn:hover,
+.pzstrloc-btn:focus-visible {
+  background-color: #023155 !important;
 }
 .pzstrloc-btn svg {
   width: 18px;
-  vertical-align: middle;
+  height: 18px;
   fill: #fff;
 }
 #pzstrloc-map .dashicons{
@@ -153,11 +204,16 @@
   content: '\f179';
   position: absolute;
   z-index: 2;
-  font-size: 28px;
   top: 50%;
+  right: 14px;
+  width: 22px;
+  height: 22px;
+  font-size: 22px;
+  line-height: 22px;
   transform: translateY(-50%);
-  right: 15px;
   font-family: dashicons;
+  color: #4b4f58;
+  pointer-events: none;
 }
 
 /* Store List Pagination */
@@ -189,9 +245,17 @@
 }
 #search-result-wrapper {
   position: absolute;
+  top: 100%;
+  left: 0;
   z-index: 9999;
   background: #fff;
   width: 100%;
+  box-sizing: border-box;
+}
+#search-result-wrapper:not(:empty) {
+  border: 1px solid #c9ccd1;
+  border-top: 0;
+  box-shadow: 0 6px 12px rgba(0, 0, 0, .08);
 }
 #search-result-wrapper .search-option {
   padding: 10px;
@@ -202,16 +266,17 @@
   cursor: pointer;
 }
 #loading {
-  width: 28px;
-  height: 28px;
-  border: 3px solid rgba(255, 255, 255, .3);
+  width: 22px;
+  height: 22px;
+  box-sizing: border-box;
+  border: 3px solid rgba(0, 81, 145, .15);
   border-radius: 50%;
   border-top-color: #005191;
   animation: spin 1s ease-in-out infinite;
   -webkit-animation: spin 1s ease-in-out infinite;
   position: absolute;
-  top: 10px;
-  right: 15px;
+  top: 13px;
+  right: 14px;
 }
 /* Single Page */
 .pzstrloc-single-main {
@@ -292,15 +357,13 @@
   }
   .pzstrloc-inputgroup {
     flex-direction: column;
-    gap: 20px;
+    gap: 10px;
   }
   .pzstrloc-search-wrapper {
     max-width: 100% !important;
   }
   .pzstrloc-miles {
-    margin-left: 0;
     width: 100% !important;
-    padding: 12px !important;
   }
   .pzstrloc-single-wrapper,
   .pzstrloc-store-wrapper {
@@ -310,4 +373,46 @@
   .pzstrloc-store-details {
     max-width: 100%;
   }
+}
+/* Search icon turns into a clear ("X") icon when the field has a value */
+.search-input-wrapper.has-value::before,
+#pzstrloc-store-search-wrapper.has-value::before {
+  content: '\f335'; /* dashicons-no-alt */
+  color: #4b4f58;
+}
+.search-input-wrapper.has-value:hover::before,
+#pzstrloc-store-search-wrapper.has-value:hover::before {
+  color: #005191;
+}
+/* Invisible click target sitting on top of the icon */
+.pzstrloc-clear {
+  display: none !important;
+  position: absolute;
+  z-index: 3;
+  top: 50%;
+  right: 9px;
+  transform: translateY(-50%);
+  width: 32px;
+  height: 32px;
+  min-width: 0;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 50%;
+  background: transparent !important;
+  box-shadow: none !important;
+  cursor: pointer;
+}
+.pzstrloc-clear:focus-visible {
+  outline: 2px solid #005191;
+}
+.search-input-wrapper.has-value .pzstrloc-clear,
+#pzstrloc-store-search-wrapper.has-value .pzstrloc-clear {
+  display: block !important;
+}
+.search-input-wrapper.has-value.searching::before {
+  content: none;
+}
+.search-input-wrapper.searching .pzstrloc-clear {
+  display: none !important;
 }
